@@ -41,7 +41,7 @@
   }
   // 薄弱优先组卷：每道题被抽中的机会和 weight 成正比
   function weight(q) {
-    // TODO(human)：想换个抽题偏好就改这里。st.wrong[题号] = 做错次数，st.seen[题号] = 做过次数，st.page[页面] = [答对, 做过]
+    // 抽题偏好在这里调：做错一次加 3 分，专题正确率越低加得越多，没做过的加 1 分。st.wrong[题号] = 做错次数，st.seen[题号] = 做过次数，st.page[页面] = [答对, 做过]
     var w = 1, pg = st.page[q.p] || [0, 0];
     if (st.wrong[q.id]) w += 3 * st.wrong[q.id];
     if (pg[1] >= 3) w += 4 * (1 - pg[0] / pg[1]);
