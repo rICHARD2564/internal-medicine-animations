@@ -1798,7 +1798,7 @@ svg .skin{fill:var(--skin);stroke:var(--skin-edge);stroke-width:1.2}
   ];
   // 把正确答案均匀放到 A～E：与目标位置的选项对调，陷阱序号同步改
   function balance(it, t) { var a = it.a; if (t === a) return it; function m(x) { return x === a ? t : x === t ? a : x; } var o = it.o.slice(); o[a] = it.o[t]; o[t] = it.o[a]; it.o = o; it.a = t; it.tm = it.tm.map(m); it.traps = it.traps.map(function (r) { return [r[0] === '!' ? '!' : Array.isArray(r[0]) ? r[0].map(m).sort() : m(r[0]), r[1]]; }); return it; }
-  var ITEMS = D.map(function (d, i) { return balance({ id: d[0], name: d[1], short: d[1].length > 8 ? d[1].slice(0, 8) : d[1], group: d[2], kind: 'adapt', neg: /不能用$/.test(d[3]), src: SRC, q: d[3], o: d[4], a: d[5], tm: d[6], why: d[7], traps: d[8], key: d[9], ref: d[10], dh: Math.max(130, d[11].length * 40 + 12), draw: clue(d[11], d[12], d[13]) }, (i * 7 + 3 + Math.floor(i / 5) * 2) % 5); });
+  var ITEMS = D.map(function (d, i) { return balance({ id: d[0], name: d[1], short: d[1], group: d[2], kind: 'adapt', neg: /不能用$/.test(d[3]), src: SRC, q: d[3], o: d[4], a: d[5], tm: d[6], why: d[7], traps: d[8], key: d[9], ref: d[10], dh: Math.max(130, d[11].length * 40 + 12), draw: clue(d[11], d[12], d[13]) }, (i * 7 + 3 + Math.floor(i / 5) * 2) % 5); });
   function tableHTML() {
     var L = window.Trap.LET;
     return '<h2>题眼一览</h2><div class="tw"><table><tr><th>#</th><th>题目</th><th>答案</th><th>题眼</th></tr>' + ITEMS.map(function (it, i) { return '<tr><td>' + (i + 1) + '</td><td>' + Sh.esc(it.name) + '</td><td>' + L[it.a] + '. ' + Sh.esc(it.o[it.a]) + '</td><td>' + Sh.esc(it.key) + '</td></tr>'; }).join('') + '</table></div>';

@@ -1145,7 +1145,7 @@ svg .skin{fill:var(--skin);stroke:var(--skin-edge);stroke-width:1.2}
   var QUIZ = [], n = 0; P.forEach(function (p) { p[4].forEach(function (r) { var o = r[3].slice(), a = (n * 3 + 1) % 4; n++; o.splice(a, 0, r[1]); QUIZ.push({ id: p[0], q: r[0] + '（' + p[1] + '）', o: o, a: a, why: r[1] + (r[2] ? '；' + r[2] : '') }); }); });
   K.page({
     title: '内科学数字界值速记', sub: P.length + ' 页 ' + n + ' 个数字：先盖住自己说，点格子揭开；自测里每个数字都有一道选择题',
-    items: P.map(function (p) { return { id: p[0], name: p[1], short: p[1].length > 8 ? p[1].slice(0, 8) : p[1], group: p[2], cap: p[4].slice(0, 3).map(function (r) { return r[0].split('：').pop() + ' ' + r[1]; }).join('；'), tourMs: 12400, draw: draw(p), html: '<h2>' + esc(p[1]) + '</h2><p>先盖住说一遍，再点开核对。</p><details><summary>直接看答案</summary>' + tab(p[4]) + '</details>' }; }),
+    items: P.map(function (p) { return { id: p[0], name: p[1], short: p[1], group: p[2], cap: '先把 10 个数字都说一遍，再点格子揭开核对', tourMs: 12400, draw: draw(p), html: '<h2>' + esc(p[1]) + '</h2><p>先盖住说一遍，再点开核对。</p><details><summary>直接看答案</summary>' + tab(p[4]) + '</details>' }; }),
     init: init, tableName: '数字总表', table: P.map(function (p) { return '<h2>' + esc(p[1]) + '（' + p[3] + '）</h2>' + tab(p[4]); }).join(''), quiz: QUIZ
   });
 })();

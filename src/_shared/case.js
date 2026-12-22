@@ -175,10 +175,12 @@
   }
   function rnd(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 
+  // 答案收进折叠块：先自己写，再点开对照
+  function fold(h) { var m = /^([\s\S]*?<p class="en">[\s\S]*?<\/p>)([\s\S]*)$/.exec(h); return m ? m[1] + '<p>先按“诊断、依据、鉴别、检查、治疗”5 步自己写一遍，再对照。</p><details><summary>标准答案</summary>' + m[2] + '</details>' : h; }
   function ans(rows) { return rows.map(function (r) { return '<h3>' + r[0] + '</h3>' + (Array.isArray(r[1]) ? '<ul>' + r[1].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '<p>' + r[1] + '</p>'); }).join(''); }
   function warn(s, t) { return '<div class="box warn"><b class="t">' + (t || '易错') + '</b>' + s + '</div>'; }
   window.Case = {
     COL: COL, build: build, dur: dur, add: add, capt: capt, bar: bar, rnd: rnd, ans: ans, warn: warn,
-    items: function (list) { return list.map(function (c) { var ms = Math.round((dur(c) + 3600) / 100) * 100; return { id: c.id, name: c.name, short: c.short, group: c.group, cap: c.cap, tourMs: ms, html: c.html, draw: function (g, q) { build(c, g, q); } }; }); }
+    items: function (list) { return list.map(function (c) { var ms = Math.round((dur(c) + 3600) / 100) * 100; return { id: c.id, name: c.name, short: c.short, group: c.group, cap: c.cap, tourMs: ms, html: fold(c.html), draw: function (g, q) { build(c, g, q); } }; }); }
   };
 })();

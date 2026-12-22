@@ -5,6 +5,8 @@
   function seq(els, gap) { els.forEach(function (e) { e.setAttribute('opacity', 0); }); return { els: els, gap: gap || 420 }; }
   // 思路链：第 n 问时，前 n 步写出答案，后面的先留问号
   function chain(steps, n) { return function (g) { return seq(steps.map(function (r, i) { var G = S('g', null, g), y = 6 + i * 62, on = i < n, c = on ? [C.blue, C.orange, C.green][i] : C.mut; S('rect', { x: 0, y: y, width: W, height: 52, rx: 12, fill: K.mix(c, i === n - 1 ? 20 : 9), stroke: c, 'stroke-width': i === n - 1 ? 2.6 : 1.3 }, G); S('circle', { cx: 28, cy: y + 26, r: 15, fill: on ? c : 'var(--pan2)', stroke: c }, G); T(G, 28, y + 31.5, String(i + 1), { 'font-size': 15, 'text-anchor': 'middle', 'font-weight': 700, fill: on ? 'var(--on)' : 'var(--mut)' }); K.text(G, 54, y + 21, r[0], { size: 12.5, cls: 't-mut' }); K.text(G, 54, y + 41, on ? r[1] : '？ 下一问', { size: 14.5, bold: true, color: on ? c : undefined }); if (i) S('path', { d: 'M28,' + (y - 10) + 'v10', stroke: 'var(--mut)', 'stroke-width': 2 }, G); return G; }), 380); }; }
+  // 标签只写主诉，不写病名：第 1 问常常就在问诊断
+  var CC = ['咳脓痰、气促', '淋雨后高热', '术后突发气促', '胸痛、心跳慢', '心慌 5 天', '心梗后气促', '血压 164/98', '柏油样便', '腹胀 1 个月', '反复脓血便', '喷农药后头晕', '饱餐后腹痛'];
   var N = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
   /* 每组：代号、组名、共用题干、三步 [问题标签, 答案短句]、三问 [题干（可带新信息）, 选项, 答案, 易错, 解析, 拆解, 题眼, 页码] */
   var CASES = [
@@ -62,7 +64,7 @@
   CASES.forEach(function (c, ci) {
     c.q.forEach(function (x, n) {
       // 分数、分级类选项有自然顺序，不打乱
-      var it = { id: c.id + (n + 1), name: '病例' + N[ci] + ' · 第 ' + (n + 1) + ' 问', short: '病例' + N[ci] + ' ' + '①②③'[n], group: '病例' + N[ci] + ' ' + c.g, kind: 'adapt', src: '自编练习 · ' + (/A4/.test(c.g) ? 'A4' : 'A3') + ' 型串题', q: '（病例' + N[ci] + ' · 第 ' + (n + 1) + ' 问）' + c.stem + x[0], o: x[1], a: x[2], tm: x[3], why: x[4], traps: x[5], key: x[6], ref: [c.ch, x[7]], neg: /不恰当/.test(x[0]), dh: 196, draw: chain(c.st, n + 1) };
+      var it = { id: c.id + (n + 1), name: '病例' + N[ci] + ' · 第 ' + (n + 1) + ' 问', short: '病例' + N[ci] + ' ' + '①②③'[n], group: '病例' + N[ci] + ' ' + CC[ci] + (/A4/.test(c.g) ? '（A4）' : ''), kind: 'adapt', src: '自编练习 · ' + (/A4/.test(c.g) ? 'A4' : 'A3') + ' 型串题', q: '（病例' + N[ci] + ' · 第 ' + (n + 1) + ' 问）' + c.stem + x[0], o: x[1], a: x[2], tm: x[3], why: x[4], traps: x[5], key: x[6], ref: [c.ch, x[7]], neg: /不恰当/.test(x[0]), dh: 196, draw: chain(c.st, n + 1) };
       ITEMS.push(/^[0-9]+ 分|级，|轻症|轻度/.test(x[1].join('|')) || /ml/.test(x[1][0]) ? it : balance(it, (k * 3 + 1 + Math.floor(k / 5)) % 5)); k++;
     });
   });

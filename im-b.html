@@ -1356,7 +1356,7 @@ svg .skin{fill:var(--skin);stroke:var(--skin-edge);stroke-width:1.2}
   var QUIZ = []; G.forEach(function (gr) { gr[4].forEach(function (s) { QUIZ.push({ id: gr[0], src: 'B 型', q: s[0] + '（' + gr[1] + '）', o: gr[3], a: s[1], why: gr[3][s[1]] + '：' + s[2] }); }); });
   K.page({
     title: '内科学 B 型配伍题速刷', sub: G.length + ' 组 ' + QUIZ.length + ' 个题干：点题干、点答案连线，全对会标绿；2026-07 考过解毒剂配对',
-    items: G.map(function (gr) { return { id: gr[0], name: gr[1], short: gr[1].length > 8 ? gr[1].slice(0, 8) : gr[1], group: gr[2], cap: gr[4].slice(0, 3).map(function (s) { return s[0].split('，')[0] + ' → ' + gr[3][s[1]]; }).join('；'), tourMs: 12600, draw: draw(gr), html: html(gr) }; }),
+    items: G.map(function (gr) { return { id: gr[0], name: gr[1], short: gr[1], group: gr[2], cap: '先自己配对：点左边的题干，再点右边的答案连线', tourMs: 12600, draw: draw(gr), html: html(gr) }; }),
     init: init, tableName: '答案总表', table: G.map(function (gr) { return '<h2>' + esc(gr[1]) + '（' + gr[5] + '）</h2>' + M.tb(['题干', '答案'], gr[4].map(function (s) { return [esc(s[0]), '<b>' + esc(gr[3][s[1]]) + '</b>（' + esc(s[2]) + '）']; })); }).join(''),
     quiz: QUIZ
   });
