@@ -156,7 +156,7 @@ async function main() {
           return out + '\\n'; }
         function md(node, skipH) { var out = '';
           node.childNodes.forEach(function (c) {
-            if (c.nodeType === 3) { if (c.textContent.trim()) out += c.textContent.trim() + '\\n\\n'; return; } if (c.nodeType !== 1) return;
+            if (c.nodeType === 3) { if (c.textContent.trim()) out += c.textContent.trim() + '\\n\\n'; return; } if (c.nodeType !== 1 || c.classList.contains('calc')) return;
             var t = c.tagName.toLowerCase();
             if (t === 'h2' || t === 'h3') { var h = inl(c).trim(); if (h !== skipH) out += '**' + h + '**\\n\\n'; }
             else if (t === 'p') out += (c.classList.contains('en') ? '*' + inl(c).trim() + '*' : inl(c).trim()) + '\\n\\n';
@@ -171,7 +171,7 @@ async function main() {
           return out; }
         var panes = document.querySelectorAll('.pane'), info = panes[0], tab = null;
         panes.forEach(function (p) { if (p !== info && p.querySelector('table') && !tab) tab = p; });
-        var items = (window.__items || []).map(function (it) { Shell.go(it.id); return { id: it.id, name: it.name, group: it.group, cap: it.cap, tourMs: it.tourMs, md: md(info, it.name).trim() }; });
+        var items = (window.__items || []).map(function (it) { Shell.go(it.id); var cb = info && info.querySelector('.calc b.t'); return { id: it.id, name: it.name, group: it.group, cap: it.cap, tourMs: it.tourMs, calc: cb ? cb.textContent : '', md: md(info, it.name).trim() }; });
         return JSON.stringify({ meta: window.__meta, items: items, table: tab ? md(tab, '').trim() : '' });
       })()`);
       fs.writeFileSync(j.out, data);
