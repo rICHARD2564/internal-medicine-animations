@@ -216,8 +216,10 @@ async function main() {
     if (j.type === 'video') {
       const fps = j.fps || 30, n = Math.round((j.dur || 30000) / 1000 * fps);
       await evalJS('__manualClock()');
+      // skip：先快进到这一毫秒再录，长视频可以分段并行录，最后用 ffmpeg 无损拼接
+      for (let f = 0, k = Math.round((j.skip || 0) / 1000 * fps); f < k; f += 240) await evalJS('for(var a=0;a<' + Math.min(240, k - f) + ';a++)__advance(' + (1000 / fps) + ')');
       fs.mkdirSync(path.dirname(j.out), { recursive: true });
-      const ff = spawn(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', String(j.crf || 25), '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart', j.out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      const ff = spawn(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', String(j.crf || 25), '-threads', '2', '-preset', 'medium', '-tune', 'animation', '-movflags', '+faststart', j.out], { stdio: ['pipe', 'inherit', 'inherit'] });
       const t0 = Date.now();
       for (let f = 0; f < n; f++) {
         await evalJS('__advance(' + (1000 / fps) + ')');
