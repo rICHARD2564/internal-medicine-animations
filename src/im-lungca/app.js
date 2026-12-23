@@ -78,7 +78,7 @@
   /* ---------- 4 影像 ---------- */
   function dImage(g, q) {
     K.title(g, '胸片认肺癌：倒 S 征、分叶毛刺、偏心厚壁空洞', '第 10 版 p91');
-    var bg = '#0d1214', ed = '#7d8d93';
+    var bg = 'var(--scr)', ed = '#7d8d93';
     // 中央型
     var A = S('g', null, g); S('rect', { x: 24, y: 54, width: 222, height: 258, rx: 14, fill: bg, stroke: 'var(--line)' }, A); K.text(A, 135, 80, '中央型', { size: 16.5, bold: true, anchor: 'middle', color: C.red }); var L = M.lungs(A, 135, 186, .88, { fill: '#2b3438', edge: '#6e7f86', fissure: false }); L.lobe('RUL', '#e9eef0', .55); L.spot([-22, -14], 'node', { r: 14, color: '#f3f6f7', op: .95 }); S('path', { d: 'M-80,-26C-58,-34 -48,-22 -38,-8C-32,4 -20,6 -10,-2', stroke: C.red, 'stroke-width': 3.6, fill: 'none', 'stroke-linecap': 'round' }, L.over); K.text(A, 135, 286, '倒 S 征', { size: 15, bold: true, anchor: 'middle', color: '#ff9c92' }); K.text(A, 135, 304, '右上叶不张 + 肺门肿块', { size: 12.5, anchor: 'middle', color: '#9fb2b8' }); q.show(A, 200);
     // 周围型放大

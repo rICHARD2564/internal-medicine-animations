@@ -1,0 +1,134 @@
+{
+ "acs": {
+  "scene": "loc",
+  "n": 10
+ },
+ "arrhythmia": {
+  "scene": "wpw",
+  "n": 11
+ },
+ "asthma": {
+  "scene": "grade",
+  "n": 8
+ },
+ "cirrhosis": {
+  "scene": "port",
+  "n": 7
+ },
+ "copd": {
+  "scene": "cor",
+  "n": 9
+ },
+ "hf": {
+  "scene": "lr",
+  "n": 9
+ },
+ "htn": {
+  "scene": "organ",
+  "n": 7
+ },
+ "ibd": {
+  "scene": "mega",
+  "n": 7
+ },
+ "im-a2": {
+  "scene": "trich",
+  "n": 47,
+  "num": true
+ },
+ "im-a3": {
+  "scene": "uc1",
+  "n": 36,
+  "num": true
+ },
+ "im-b": {
+  "scene": "mi",
+  "n": 20
+ },
+ "im-cases": {
+  "scene": "pte",
+  "n": 15
+ },
+ "im-lungca": {
+  "scene": "image",
+  "n": 7
+ },
+ "im-mock": {},
+ "im-numbers": {
+  "scene": "ugi",
+  "n": 14
+ },
+ "im-recall": {
+  "scene": "itb",
+  "n": 54,
+  "num": true
+ },
+ "liverca": {
+  "scene": "sx",
+  "n": 6
+ },
+ "lungfn": {
+  "scene": "loop",
+  "n": 7
+ },
+ "myoperi": {
+  "scene": "tamp",
+  "n": 7
+ },
+ "opp": {
+  "scene": "atro",
+  "n": 7
+ },
+ "panc": {
+  "scene": "cp",
+  "n": 7
+ },
+ "pleura": {
+  "scene": "tap",
+  "n": 7
+ },
+ "pneumonia": {
+  "scene": "xray",
+  "n": 8
+ },
+ "poison": {
+  "scene": "anti",
+  "n": 8
+ },
+ "pte": {
+  "scene": "mech",
+  "n": 7
+ },
+ "pud": {
+  "scene": "ul",
+  "n": 8
+ },
+ "pul-tb": {
+  "scene": "nat",
+  "n": 8
+ },
+ "respfail": {
+  "scene": "ards",
+  "n": 8
+ },
+ "scan-gi": {
+  "scene": "diar",
+  "n": 12
+ },
+ "scan-heart": {
+  "scene": "neuro",
+  "n": 9
+ },
+ "scan-lung": {
+  "scene": "uri",
+  "n": 7
+ },
+ "ugib": {
+  "scene": "src",
+  "n": 6
+ },
+ "valve": {
+  "scene": "shape",
+  "n": 7
+ }
+}
