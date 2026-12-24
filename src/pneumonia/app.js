@@ -99,10 +99,16 @@
   }
 
   /* ---------- 7 支气管扩张 ---------- */
+  /* ---------- 支气管纵切：d 是管腔轮廓；外层是壁，嵌软骨片，内衬黏膜；k 为粗细比例 ---------- */
+  function plBronch(G, d, k, bad) {
+    var A = window.Atlas, mx = A.mx, DK = A.DK, W = S('g', { class: 'flat', 'stroke-linejoin': 'round' }, G), LU = mx('var(--lung)', bad ? 74 : 88, bad ? 'var(--blood)' : 'var(--pan)'), st = function (c, w, o) { return S('path', Object.assign({ d: d, fill: 'none', stroke: c, 'stroke-width': (w * k).toFixed(1), 'stroke-linejoin': 'round' }, o || {}), W); };
+    st(mx(LU, 46, DK), 27); st(LU, 24.4); st('#fff', 24.4, { 'stroke-opacity': .12, transform: 'translate(-1,-1.6)' }); st(mx('var(--cart)', 50, DK), 17, { 'stroke-dasharray': (bad ? 13 : 24) * k + ' ' + (bad ? 21 : 9) * k }); st('var(--cart)', 15.400, { 'stroke-dasharray': (bad ? 11 : 22) * k + ' ' + (bad ? 23 : 11) * k, 'stroke-dashoffset': -k }); st(LU, 9.600); st(mx('var(--muc)', bad ? 62 : 86, bad ? 'var(--blood)' : '#fff1ea'), 7); st('#7a4a86', 3, { 'stroke-dasharray': 1.8 * k + ' ' + 3 * k, 'stroke-opacity': .7 });
+    A.solid(W, d, 'var(--air)', { fill: 'var(--air)', ao: 14 * k, aoo: .5, rim: 0, sw: 1.1, edge: mx('var(--muc)', 46, DK) }); return W;
+  }
   function dBron(g, q) {
     K.title(g, '支气管扩张：固定湿啰音、四层痰、双轨和印戒', '第 10 版 p40–45');
     // 支气管形态
-    var W = S('g', null, g); [['正常', 'M40,86H170', 12, C.green], ['柱状', 'M40,146H170', 24, C.amber], ['囊状', '', 0, C.red]].forEach(function (b, i) { K.text(W, 40, 70 + i * 60, b[0], { size: 13.5, bold: true, color: b[3] }); if (b[1]) { S('path', { d: b[1], stroke: K.mix(b[3], 70), 'stroke-width': b[2] + 5, fill: 'none', 'stroke-linecap': 'round' }, W); S('path', { d: b[1], stroke: 'var(--pan)', 'stroke-width': b[2], fill: 'none', 'stroke-linecap': 'round' }, W); } else [0, 1, 2, 3].forEach(function (k) { S('circle', { cx: 56 + k * 36, cy: 212, r: 13 + k * 3, fill: 'var(--pan)', stroke: K.mix(C.red, 75), 'stroke-width': 3 }, W); }); }); q.show(W, 200);
+    var W = S('g', null, g); [['正常', 'M40,86H170', 12, C.green], ['柱状', 'M40,146H170', 24, C.amber], ['囊状', '', 0, C.red]].forEach(function (b, i) { K.text(W, 40, 70 + i * 60, b[0], { size: 13.5, bold: true, color: b[3] }); plBronch(W, ['M40,81 C80,80 130,83 172,84 V90 C130,91 80,94 40,93 Z', 'M40,138 C80,137 130,139 172,138 V160 C130,159 80,161 40,160 Z', 'M40,204 C46,204 48,206 52,206 C56,196 74,195 78,206 C82,194 104,193 108,206 C112,192 138,191 142,206 C146,192 176,194 178,212 C176,232 146,232 142,220 C138,234 112,233 108,220 C104,232 82,231 78,220 C74,230 56,229 52,219 C48,219 46,220 40,220 Z'][i], .52, i); }); q.show(W, 200);
     // CT 征
     var X = S('g', null, g); S('rect', { x: 222, y: 54, width: 250, height: 190, rx: 14, fill: 'var(--scr)', stroke: 'var(--line)' }, X); S('path', { d: 'M244,96L336,130M240,110L332,144', stroke: '#e8eef0', 'stroke-width': 4, 'stroke-linecap': 'round' }, X); K.text(X, 292, 178, '双轨征', { size: 15, bold: true, anchor: 'middle', color: '#ffd24d' }); K.text(X, 292, 198, '纵切', { size: 12.5, anchor: 'middle', color: '#9fb2b8' });
     S('circle', { cx: 408, cy: 116, r: 23, fill: 'none', stroke: '#e8eef0', 'stroke-width': 5 }, X); S('circle', { cx: 436, cy: 136, r: 9.5, fill: '#e8eef0' }, X); K.text(X, 412, 178, '印戒征', { size: 15, bold: true, anchor: 'middle', color: '#ffd24d' }); K.text(X, 412, 198, '横切：比伴行动脉粗', { size: 12.5, anchor: 'middle', color: '#9fb2b8' }); K.text(X, 346, 230, '高分辨率 CT 是确诊首选', { size: 13.5, bold: true, anchor: 'middle', color: '#dfe7ea' }); q.show(X, 1500);

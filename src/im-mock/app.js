@@ -106,7 +106,7 @@
   function best(pid) { var b = null; st.hist.forEach(function (h) { if (h.pid === pid && h.n && (b == null || h.right / h.n > b)) b = h.right / h.n; }); return b; }
   function selfSum(x) { var s = 0, done = 0, all = 0; Object.keys(x.self || {}).forEach(function (id) { x.self[id].forEach(function (v) { all++; if (v != null) { s += v; done++; } }); }); return { s: s, done: done, all: all, max: all * 3 }; }
 
-  function header() { return '<header class="top"><h1>' + TITLE + '<small>' + esc(SUB) + '</small></h1><a class="home" href="./">← 全部图解</a></header>'; }
+  function header() { return '<header class="top"><h1>' + TITLE + '<small>' + esc(SUB) + '</small></h1><a class="home" href="./">全部图解</a></header>'; }
   function fullLink() { return '<a id="full" href="' + location.href.split('?')[0].split('#')[0] + '#' + sel + '" target="_blank" rel="noopener">完整版 ↗</a>'; }
 
   function homeHTML() {

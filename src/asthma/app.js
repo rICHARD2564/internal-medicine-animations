@@ -17,7 +17,7 @@
     var out = K.card(g, 748, 58, 190, 0, '释放介质', ['组胺、白三烯、前列腺素'], { color: C.orange, size: 13.5 }); q.show(out.g, 4300); q.show(K.arrow(g, 712, 92, 745, 92, { w: 2.4, color: C.orange }), 4200);
     var res = [['平滑肌收缩', C.red], ['黏液分泌增多', C.amber], ['炎症细胞浸润', C.purple]]; res.forEach(function (r, j) { q.show(K.box(g, 748, 148 + j * 46, 190, 38, r[0], { color: r[1], size: 14.5 }), 4800 + j * 350); }); q.show(K.arrow(g, 570, 238, 744, 240, { w: 2.2, color: C.red }), 5200);
     // 靶向药
-    var D = [['抗 TSLP 单抗', 143, 52, 'TSLP'], ['抗 IL-4R：度普利尤单抗', 400, 58, ''], ['抗 IgE：奥马珠单抗', 578, 142, ''], ['抗 IL-5：美泊利；抗 IL-5R：贝那利珠', 470, 300, '']];
+    var D = [['抗 TSLP 单抗', 143, 66, 'TSLP'], ['抗 IL-4R：度普利尤单抗', 352, 70, ''], ['抗 IgE：奥马珠单抗', 578, 142, ''], ['抗 IL-5：美泊利；抗 IL-5R：贝那利珠', 470, 300, '']];
     D.forEach(function (d, j) { q.show(K.pill(g, d[1], d[2], d[0], { color: C.acc, anchor: 'middle', solid: true, size: 13 }), 6200 + j * 500); });
     var tb2 = K.grid(g, { x: 24, y: 326, cols: [190, 210, 512], rh: 33, hh: 32, size: 13.5, head: ['靶点', '代表药', '什么人用'], rows: [['IgE', '奥马珠单抗', '高剂量 ICS+LABA 仍未控制，且血清 IgE 升高的重度哮喘'], ['IL-5 / IL-5R', '美泊利单抗 / 贝那利珠单抗', '嗜酸性粒细胞型重度哮喘'], ['IL-4R', '度普利尤单抗', '阻断 IL-4 和 IL-13 两条通路'], ['TSLP', '抗 TSLP 单抗', '作用在最上游']] }); q.show(tb2.g, 8000);
     var e = K.text(g, 24, 516, '错题本 0008：抗 IgE 单抗是奥马珠单抗；沙丁胺醇是短效 β₂ 受体激动剂', { size: 14, bold: true, color: C.acc }); q.show(e, 9400);
@@ -112,7 +112,7 @@
     K.title(g, '五级阶梯：低剂量 ICS + 福莫特罗贯穿始终', '第 10 版 p38 表 2-4-3');
     var ST = [['1 级', '按需低剂量\nICS+福莫特罗', C.green], ['2 级', '按需低剂量\nICS+福莫特罗', C.teal], ['3 级', '低剂量 ICS+\n福莫特罗维持', C.blue], ['4 级', '中剂量 ICS+\n福莫特罗维持', C.amber], ['5 级', '加 LAMA，评估表型\n高剂量 ICS+福莫特罗\n± 生物制剂', C.red]];
     ST.forEach(function (s, i) { var h = 84 + i * 40, x = 24 + i * 132, y = 392 - h, G = S('g', null, g); S('rect', { x: x, y: y, width: 126, height: h, rx: 10, fill: K.mix(s[2], 14), stroke: K.mix(s[2], 65), 'stroke-width': 1.6 }, G); K.text(G, x + 63, y + 26, s[0], { size: 19, bold: true, anchor: 'middle', color: s[2] }); s[1].split('\n').forEach(function (l, j) { K.text(G, x + 63, y + 50 + j * 18, l, { size: 13, bold: j < 2, anchor: 'middle' }); }); q.show(G, 300 + i * 800); });
-    var P = S('g', null, g); S('circle', { cx: 0, cy: -20, r: 9, fill: C.acc }, P); S('path', { d: 'M0,-11V8M0,-6L-9,2M0,-6L9,2M0,8L-7,22M0,8L7,22', stroke: C.acc, 'stroke-width': 3.2, fill: 'none', 'stroke-linecap': 'round' }, P);
+    var P = S('g', null, g); window.Atlas.person(S('g', { transform: 'translate(0,-33) scale(.16)' }, P), { lod: 1, shirt: '#c9786c' });
     var mv = K.text(g, 60, 84, '', { size: 16, bold: true });
     var r1 = K.card(g, 700, 56, 236, 0, '过去 4 周评一评', ['白天症状 >2 次/周', '夜间因哮喘憋醒', '缓解药 >2 次/周', '活动受限'], { color: C.purple, size: 14, gap: 4 }); q.show(r1.g, 4600);
     var lv = [['0 项', '良好控制', C.green], ['1～2 项', '部分控制', C.amber], ['3～4 项', '未控制', C.red]]; lv.forEach(function (l, i) { var G = S('g', null, g), y = 212 + i * 42; S('rect', { x: 700, y: y, width: 236, height: 36, rx: 10, fill: K.mix(l[2], 12), stroke: K.mix(l[2], 55) }, G); K.text(G, 716, y + 23, l[0], { size: 14.5, bold: true }); K.text(G, 920, y + 23, l[1], { size: 15, bold: true, anchor: 'end', color: l[2] }); q.show(G, 5400 + i * 400); });

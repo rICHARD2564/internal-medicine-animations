@@ -8,7 +8,7 @@
   "n": 11
  },
  "asthma": {
-  "scene": "grade",
+  "scene": "air",
   "n": 8
  },
  "cirrhosis": {
@@ -16,84 +16,91 @@
   "n": 7
  },
  "copd": {
-  "scene": "cor",
+  "scene": "types",
   "n": 9
  },
  "hf": {
-  "scene": "lr",
-  "n": 9
+  "scene": "ef",
+  "n": 9,
+  "area": "20,50,640,330"
  },
  "htn": {
   "scene": "organ",
   "n": 7
  },
  "ibd": {
-  "scene": "mega",
-  "n": 7
+  "scene": "map",
+  "n": 7,
+  "area": "20,60,300,330"
  },
  "im-a2": {
-  "scene": "trich",
+  "scene": "cva",
   "n": 47,
+  "area": "t14,20,494,290",
   "num": true
  },
  "im-a3": {
-  "scene": "uc1",
+  "scene": "copd1",
   "n": 36,
+  "area": "t14,20,494,290",
   "num": true
  },
  "im-b": {
-  "scene": "mi",
-  "n": 20
+  "scene": "sputum",
+  "n": 20,
+  "area": "t14,42,640,394"
  },
  "im-cases": {
-  "scene": "pte",
+  "scene": "cap",
   "n": 15
  },
  "im-lungca": {
-  "scene": "image",
+  "scene": "local",
   "n": 7
  },
  "im-mock": {},
  "im-numbers": {
-  "scene": "ugi",
-  "n": 14
+  "scene": "lungfn",
+  "n": 14,
+  "area": "t14,42,480,304"
  },
  "im-recall": {
-  "scene": "itb",
+  "scene": "cavity",
   "n": 54,
   "num": true
  },
  "liverca": {
-  "scene": "sx",
+  "scene": "img",
   "n": 6
  },
  "lungfn": {
-  "scene": "loop",
+  "scene": "vol",
   "n": 7
  },
  "myoperi": {
-  "scene": "tamp",
+  "scene": "hcm",
   "n": 7
  },
  "opp": {
-  "scene": "atro",
+  "scene": "mech",
   "n": 7
  },
  "panc": {
-  "scene": "cp",
+  "scene": "why",
   "n": 7
  },
  "pleura": {
-  "scene": "tap",
+  "scene": "ptx",
   "n": 7
  },
  "pneumonia": {
-  "scene": "xray",
+  "scene": "consol",
   "n": 8
  },
  "poison": {
-  "scene": "anti",
-  "n": 8
+  "scene": "co",
+  "n": 8,
+  "area": "20,60,330,330"
  },
  "pte": {
   "scene": "mech",
@@ -104,7 +111,7 @@
   "n": 8
  },
  "pul-tb": {
-  "scene": "nat",
+  "scene": "types",
   "n": 8
  },
  "respfail": {
@@ -112,15 +119,15 @@
   "n": 8
  },
  "scan-gi": {
-  "scene": "diar",
+  "scene": "panca",
   "n": 12
  },
  "scan-heart": {
-  "scene": "neuro",
+  "scene": "tof",
   "n": 9
  },
  "scan-lung": {
-  "scene": "uri",
+  "scene": "abscess",
   "n": 7
  },
  "ugib": {
@@ -128,7 +135,7 @@
   "n": 6
  },
  "valve": {
-  "scene": "shape",
+  "scene": "ms",
   "n": 7
  }
 }

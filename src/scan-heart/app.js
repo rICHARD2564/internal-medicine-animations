@@ -5,12 +5,19 @@
   var G1 = '主动脉与周围血管', G2 = '心肌与瓣膜前身', G3 = '先心病', G4 = '其他';
 
   /* 主动脉小图：arch 起点在心脏，seg 为受累段 */
+  /* ---------- 主动脉夹层三型：主动脉根部、弓上三支、腹主动脉分叉；黄色为撕开的范围 ---------- */
   function aorta(F, x, y, w, name, seg, note) {
-    var g = S('g', null, F), P = 'M' + (x + 34) + ',' + (y + 92) + 'V' + (y + 52) + 'C' + (x + 34) + ',' + (y + 14) + ' ' + (x + 78) + ',' + (y + 14) + ' ' + (x + 78) + ',' + (y + 52) + 'V' + (y + 176);
-    S('path', { d: P, stroke: K.mix(C.red, 60), 'stroke-width': 25, fill: 'none', 'stroke-linecap': 'round' }, g); S('path', { d: P, stroke: K.mix(C.red, 26), 'stroke-width': 19, fill: 'none', 'stroke-linecap': 'round' }, g);
-    var d = { I: P, II: 'M' + (x + 34) + ',' + (y + 92) + 'V' + (y + 52) + 'C' + (x + 34) + ',' + (y + 36) + ' ' + (x + 40) + ',' + (y + 28) + ' ' + (x + 48) + ',' + (y + 25), III: 'M' + (x + 78) + ',' + (y + 62) + 'V' + (y + 176) }[seg];
-    var r = S('path', { d: d, stroke: '#ffcf4d', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round' }, g);
-    K.text(g, x + 56, y + 206, name, { size: 14, bold: true, anchor: 'middle' }); K.text(g, x + 56, y + 224, note, { size: 12, anchor: 'middle', cls: 't-mut' }); g._r = r; return g;
+    var A = window.Atlas, g = S('g', null, F), G = S('g', { class: 'flat' }, g), R = 'var(--blood)', q = function (a, b) { return (x + a) + ',' + (y + b); };
+    [['M' + q(41, 24) + ' C' + q(38, 14) + ' ' + q(36, 6) + ' ' + q(31, -4), 8], ['M' + q(54, 18) + ' C' + q(54, 8) + ' ' + q(54, 2) + ' ' + q(53, -7), 6.5], ['M' + q(66, 21) + ' C' + q(68, 11) + ' ' + q(71, 4) + ' ' + q(75, -4), 6.5]].forEach(function (b) { A.tube(G, b[0], b[1], R, { ends: [0, 1] }); });
+    A.tube(G, 'M' + q(72, 164) + ' C' + q(70, 172) + ' ' + q(64, 180) + ' ' + q(60, 190), 9.5, R, { ends: [0, 1] }); A.tube(G, 'M' + q(72, 164) + ' C' + q(75, 172) + ' ' + q(81, 180) + ' ' + q(86, 190), 9.5, R, { ends: [0, 1] });
+    [['M' + q(76, 126) + ' l-17,6', 4.6], ['M' + q(75, 144) + ' l-18,5', 4.6], ['M' + q(75, 144) + ' l19,5', 4.6]].forEach(function (b) { A.tube(G, b[0], b[1], R, { ends: [0, 1] }); });
+    // 主动脉窦膨大和冠状动脉开口
+    A.tube(G, 'M' + q(23, 95) + ' c-7,1 -11,6 -13,12', 3.6, R); A.tube(G, 'M' + q(43, 95) + ' c7,1 10,6 12,12', 3.6, R); A.solid(G, 'M' + q(20, 84) + ' C' + q(14, 92) + ' ' + q(15, 104) + ' ' + q(24, 107) + ' C' + q(30, 109) + ' ' + q(37, 109) + ' ' + q(43, 107) + ' C' + q(52, 104) + ' ' + q(52, 92) + ' ' + q(46, 84) + ' Z', R, { ao: 8, rim: 1.6, sw: 1 });
+    var P = 'M' + q(33, 94) + ' C' + q(29, 78) + ' ' + q(27, 64) + ' ' + q(31, 49) + ' C' + q(36, 28) + ' ' + q(50, 18) + ' ' + q(62, 24) + ' C' + q(76, 31) + ' ' + q(79, 46) + ' ' + q(79, 62) + ' C' + q(79, 100) + ' ' + q(76, 136) + ' ' + q(72, 168);
+    A.tube(G, P, 21, R); A.line(G, 'M' + q(100, 112) + ' C' + q(88, 106) + ' ' + q(64, 106) + ' ' + q(46, 113), A.mx('var(--musc)', 60, A.DK), 3.6, .9); A.line(G, 'M' + q(100, 111.4) + ' C' + q(88, 105.4) + ' ' + q(64, 105.4) + ' ' + q(46, 112.4), 'var(--musc)', 2, .95);
+    var d = { I: P, II: 'M' + q(33, 94) + ' C' + q(29, 78) + ' ' + q(27, 64) + ' ' + q(31, 49) + ' C' + q(33, 40) + ' ' + q(37, 32) + ' ' + q(43, 27), III: 'M' + q(76.6, 42) + ' C' + q(78.6, 49) + ' ' + q(79, 56) + ' ' + q(79, 62) + ' C' + q(79, 100) + ' ' + q(76, 136) + ' ' + q(72, 168) }[seg];
+    var r = S('path', { d: d, stroke: '#ffcf4d', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', class: 'flat' }, g);
+    K.text(g, x + 56, y + 210, name, { size: 14, bold: true, anchor: 'middle' }); K.text(g, x + 56, y + 227, note, { size: 12, anchor: 'middle', cls: 't-mut' }); g._r = r; return g;
   }
 
   function drawPath(el, k) { var L0 = el.__len || (el.__len = el.getTotalLength ? el.getTotalLength() : 300); el.setAttribute('stroke-dasharray', L0); el.setAttribute('stroke-dashoffset', (L0 * (1 - k)).toFixed(1)); }

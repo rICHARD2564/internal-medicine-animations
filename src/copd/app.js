@@ -4,6 +4,28 @@
   var Sh = window.Shell, S = Sh.S, T = Sh.T, K = window.Kit, M = window.Med, C = K.C;
 
   /* ---------- 1 气流为什么出不来 ---------- */
+  /* ---------- 肺泡：薄的肺泡隔、上皮核、隔内毛细血管。st：air 含气，fluid 渗出加透明膜，coll 萎陷 ---------- */
+  function plAlv(g, x, y, r, st, sd) {
+    var A = window.Atlas, mx = A.mx, DK = A.DK, G = S('g', { class: 'flat' }, g), i, s = sd || Math.round(Math.abs(x * 7 + y * 3)) % 900 + 5, J = []; function R() { s = (s * 16807) % 2147483647; return s / 2147483647; } R(); for (i = 0; i < 9; i++) J.push(.95 + R() * .1);
+    function D(q) { return window.Shell.smooth(J.map(function (j, i) { var t = i / 9 * 6.2832; return [x + Math.cos(t) * q * j, y + Math.sin(t) * q * j]; }), true); }
+    var w = Math.max(1.5, r * (st === 'coll' ? .34 : r > 24 ? .07 : .13)), PK = mx('#dd9aa2', 80, 'var(--pan)'), ED = mx('#8f4a55', 78, 'var(--pan)'), e = '', c = '';
+    if (!document.getElementById('alvG')) { var gr = S('radialGradient', { id: 'alvG' }, S('defs', null, window.Atlas.svg || g.ownerSVGElement || G)); [[0, 'var(--air)'], [.66, 'var(--air)'], [1, mx('#dd9aa2', 36, 'var(--air)')]].forEach(function (z) { S('stop', { offset: z[0], style: 'stop-color:' + z[1] }, gr); }); }   // 气腔是空的：中间暗，靠壁透出粉色
+    A.solid(G, D(r + w * .5), PK, { ao: w * 2, rim: Math.min(1.4, w * .5), sw: .9, edge: ED }); var I = A.solid(G, D(r - w * .8), st === 'fluid' ? mx('#86b3d2', 58, 'var(--pan)') : st === 'coll' ? mx('#7a3246', 72, DK) : 'var(--air)', { ao: st === 'air' ? 0 : r * .42, aoo: .4, rim: 0, sw: .8, edge: ED, fill: st === 'air' ? 'url(#alvG)' : null });
+    if (st === 'fluid') { S('path', { d: D(r - w * 1.5), fill: 'none', stroke: '#eab0bb', 'stroke-width': Math.max(1.6, r * .12), 'stroke-dasharray': (r * .9).toFixed(1) + ' ' + (r * .24).toFixed(1), 'stroke-opacity': .85 }, I.inner); for (i = 0; i < 3; i++) S('circle', { cx: (x + (R() - .5) * r).toFixed(1), cy: (y + (R() - .5) * r).toFixed(1), r: Math.max(1.6, r * .11).toFixed(1), fill: '#6d55a0' }, I.inner); }
+    for (i = 0; i < (r > 24 ? 7 : 4); i++) { var t = R() * 6.2832, a = x + Math.cos(t) * r, b = y + Math.sin(t) * r; e += 'M' + (a + Math.sin(t) * 2).toFixed(1) + ',' + (b - Math.cos(t) * 2).toFixed(1) + 'L' + (a - Math.sin(t) * 2).toFixed(1) + ',' + (b + Math.cos(t) * 2).toFixed(1); t = R() * 6.2832; c += 'M' + (x + Math.cos(t) * r).toFixed(1) + ',' + (y + Math.sin(t) * r).toFixed(1) + 'h.1'; }
+    A.line(G, e, '#7a4a86', Math.max(1.4, w * .7), .9); if (r > 8) A.line(G, c, '#cf4a40', Math.max(2, w * .9), .95); return G;
+  }
+  // 能随动画改半径的一颗
+  function plSac(g, x, y, r0, sd) { var W = S('g', { transform: 'translate(' + x + ',' + y + ')' }, g); plAlv(W, 0, 0, r0, 'air', sd); return { setAttribute: function (k, v) { if (k === 'r') W.setAttribute('transform', 'translate(' + x + ',' + y + ') scale(' + (v / r0).toFixed(3) + ')'); } }; }
+  /* ---------- 小气道横断面：上皮、固有层、平滑肌、外膜；set(管腔半径, 外半径) ---------- */
+  function plAirway(g, cx, cy) {
+    var A = window.Atlas, mx = A.mx, DK = A.DK, G = S('g', { class: 'flat' }, g), PK = mx('#d58f9c', 74, 'var(--pan)'), f = function (v) { return v.toFixed(1); }; function ring(r) { return A.ell(cx, cy, r, r); }
+    var W = A.solid(G, ring(72), PK, { ao: 18, aoo: .45, rim: 2.4, sw: 1.4 }), M1 = A.line(G, ring(62), mx('var(--musc)', 60, DK), 9), M2 = A.line(G, ring(62), 'var(--musc)', 6.6), M3 = A.line(G, ring(62), mx('var(--musc)', 60, '#ffd9c8'), 1.4, .6), LP = A.line(G, ring(57), mx('var(--musc)', 40, PK), 1.2, .7), E1 = A.line(G, ring(56), mx('var(--muc)', 78, '#fff1ea'), 10), N = A.line(G, ring(56), '#7a4a86', 3.6), L = A.solid(G, ring(52), 'var(--air)', { fill: 'var(--air)', ao: 16, aoo: .5, rim: 0, sw: 1.2, edge: mx('var(--muc)', 50, DK) }), C = A.line(G, ring(52), mx('var(--muc)', 50, '#fff'), 2.4, .8); [M1, M2, M3].forEach(function (e) { e.setAttribute('stroke-dasharray', '19 6'); e.setAttribute('stroke-linecap', 'butt'); }); N.setAttribute('stroke-dasharray', '2.6 4.4'); N.setAttribute('stroke-linecap', 'butt'); C.setAttribute('stroke-dasharray', '1 1.6'); C.setAttribute('stroke-linecap', 'butt');
+    return { set: function (rl, rw) {   // 收窄时黏膜起皱
+      var k = Math.max(0, (52 - rl) / 27), s = '', p = '', i, n = 72; for (i = 0; i <= n; i++) { var t = i / n * 6.2832, q = rl * (1 + .13 * k * Math.cos(t * 9)), z = rl + 5 + 4 * k + rl * .1 * k * Math.cos(t * 9); s += (i ? 'L' : 'M') + f(cx + Math.cos(t) * q) + ',' + f(cy + Math.sin(t) * q) + ' '; p += (i ? 'L' : 'M') + f(cx + Math.cos(t) * z) + ',' + f(cy + Math.sin(t) * z) + ' '; }
+      L.set(s + 'Z'); C.setAttribute('d', s + 'Z'); E1.setAttribute('d', p + 'Z'); E1.setAttribute('stroke-width', f(10 + 4 * k)); N.setAttribute('d', p + 'Z'); W.set(ring(rw)); [M1, M2, M3].forEach(function (e) { e.setAttribute('d', ring(rw - 9)); }); M1.setAttribute('stroke-width', f(9 + 4 * k)); M2.setAttribute('stroke-width', f(6.600 + 4 * k)); LP.setAttribute('d', ring(rw - 15 - 3 * k));
+    } };
+  }
   function dMech(g, q) {
     K.title(g, '气流受限的两个来源：小气道变窄 + 肺泡拉力没了', '第 10 版 p25–26');
     var cx = 190, cy = 205, RG = S('g', null, g), spr = [], i;
@@ -13,13 +35,13 @@
       for (var k = 0; k <= n; k++) { var r = 74 + (126 - 74) * k / n, off = k === 0 || k === n ? 0 : (k % 2 ? 6 : -6); d += (k ? 'L' : 'M') + (cx + Math.cos(a) * r - Math.sin(a) * off).toFixed(1) + ',' + (cy + Math.sin(a) * r + Math.cos(a) * off).toFixed(1); }
       spr.push(S('path', { d: d, fill: 'none', stroke: C.green, 'stroke-width': 2, 'stroke-linejoin': 'round' }, RG));
     }
-    var wall = S('circle', { cx: cx, cy: cy, r: 72, fill: K.mix(C.pink, 40), stroke: K.mix(C.pink, 80), 'stroke-width': 2 }, RG), lum = S('circle', { cx: cx, cy: cy, r: 52, fill: 'var(--pan)', stroke: K.mix(C.pink, 80), 'stroke-width': 2 }, RG);
+    var AW = plAirway(RG, cx, cy);
     var plug = S('path', { d: Sh.smooth([[cx - 6, cy + 6], [cx + 10, cy - 4], [cx + 22, cy + 8], [cx + 10, cy + 22], [cx - 8, cy + 18]], true), fill: C.amber, 'fill-opacity': .8, opacity: 0 }, RG);
     var cap1 = K.text(g, cx, 356, '小气道横断面', { size: 14, bold: true, anchor: 'middle' });
     // 肺泡
     var ax = 500, A1 = S('g', null, g), A2 = S('g', { opacity: 0 }, g), rr = M.rnd(8);
-    for (i = 0; i < 30; i++) { var row = Math.floor(i / 6), px = ax - 92 + (i % 6) * 36 + (row % 2) * 18, py = 118 + row * 40; S('circle', { cx: px, cy: py, r: 17, fill: K.mix(C.pink, 14), stroke: K.mix(C.pink, 75), 'stroke-width': 1.8 }, A1); }
-    [[430, 150, 44], [512, 134, 36], [582, 168, 42], [450, 238, 42], [540, 232, 50], [480, 308, 26], [596, 286, 30]].forEach(function (c) { S('circle', { cx: c[0], cy: c[1], r: c[2], fill: K.mix(C.pink, 7), stroke: K.mix(C.pink, 75), 'stroke-width': 2 }, A2); });
+    for (i = 0; i < 30; i++) { var row = Math.floor(i / 6), px = ax - 92 + (i % 6) * 36 + (row % 2) * 18, py = 118 + row * 40; plAlv(A1, px, py, 16.500, 'air', 31 + i * 13); }
+    [[430, 150, 44], [512, 134, 36], [582, 168, 42], [450, 238, 42], [540, 232, 50], [480, 308, 26], [596, 286, 30]].forEach(function (c) { plAlv(A2, c[0], c[1], c[2], 'air', c[0]); });
     var cap2 = K.text(g, ax + 6, 356, '肺泡', { size: 14, bold: true, anchor: 'middle' });
     var cs = [
       K.card(g, 670, 60, 268, 0, '炎症', ['中性粒细胞、巨噬细胞、T 淋巴细胞；中性粒细胞是关键一环'], { color: C.red, size: 13.5 }),
@@ -34,7 +56,7 @@
     var ft = K.card(g, 60, 458, 878, 0, null, '只有慢性支气管炎（每年咳嗽咳痰 ≥3 个月、连续 ≥2 年）和/或肺气肿，而肺功能没有持续气流受限，不能诊断慢阻肺', { color: C.green, size: 14 });
     q.show(ft.g, 7800);
     q.tick = function (t) {
-      var k2 = Sh.ease((t - 1500) / 4000), rL = 52 - 27 * k2; lum.setAttribute('r', rL.toFixed(1)); wall.setAttribute('r', (72 - 4 * k2).toFixed(1));
+      var k2 = Sh.ease((t - 1500) / 4000), rL = 52 - 27 * k2; if (!(Math.abs(AW.k - k2) < .006)) { AW.k = k2; AW.set(rL, 72 - 4 * k2); }
       plug.setAttribute('opacity', Math.max(0, k2 * 1.6 - .6)); spr.forEach(function (s, i3) { s.setAttribute('opacity', i3 % 3 === 1 ? 1 : 1 - k2 * .92); });
       A1.setAttribute('opacity', 1 - k2); A2.setAttribute('opacity', k2);
       cap1.textContent = k2 < .5 ? '小气道：被肺泡壁“弹簧”拉开' : '小气道：壁厚、有黏液、弹簧断了 → 易塌陷'; cap2.textContent = k2 < .5 ? '正常肺泡：小而多' : '肺气肿：融合成大腔，毛细血管床减少';
@@ -48,11 +70,11 @@
       var G = S('g', null, g), c1 = kind === 'c', edge = K.mix(C.pink, 75);
       S('rect', { x: x, y: y, width: 236, height: 196, rx: 14, class: 'pc' }, G);
       K.text(G, x + 118, y + 24, c1 ? '小叶中央型（多见）' : '全小叶型', { size: 15, bold: true, anchor: 'middle', color: c1 ? C.red : C.purple });
-      S('path', { d: 'M' + (x + 14) + ',' + (y + 108) + 'H' + (x + 62), stroke: edge, 'stroke-width': 12, fill: 'none' }, G);
+      var AX = window.Atlas, DC = AX.mx('#d58f9c', 76, 'var(--pan)'), X = function (a, b) { return (x + a) + ',' + (y + b); }; ['M' + X(112, 76) + ' L' + X(142, 66) + ' H' + (x + 206), 'M' + X(84, 108) + ' H' + (x + 206), 'M' + X(112, 140) + ' L' + X(142, 150) + ' H' + (x + 206)].forEach(function (d) { AX.tube(G, d, 5, DC); }); ['M' + X(60, 108) + ' C' + X(80, 106) + ' ' + X(96, 90) + ' ' + X(112, 76), 'M' + X(60, 108) + ' C' + X(80, 110) + ' ' + X(96, 126) + ' ' + X(112, 140)].forEach(function (d) { AX.tube(G, d, 7, DC); }); AX.tube(G, 'M' + X(12, 108) + ' H' + (x + 66), 14, DC, { ends: [1, 0] }); AX.line(G, 'M' + X(24, 102) + ' v12 M' + X(34, 102) + ' v12 M' + X(44, 102) + ' v12 M' + X(54, 102) + ' v12', 'var(--musc)', 2.6, .7);
       var rb = [[x + 84, y + 108], [x + 112, y + 76], [x + 112, y + 140]], al = [];
       for (var i = 0; i < 9; i++) al.push([x + 142 + (i % 3) * 32, y + 66 + Math.floor(i / 3) * 42]);
-      var R1 = rb.map(function (p) { return S('circle', { cx: p[0], cy: p[1], r: 9, fill: K.mix(C.pink, 16), stroke: edge, 'stroke-width': 2 }, G); });
-      var R2 = al.map(function (p) { return S('circle', { cx: p[0], cy: p[1], r: 9, fill: K.mix(C.pink, 16), stroke: edge, 'stroke-width': 2 }, G); });
+      var R1 = rb.map(function (p, i) { return plSac(G, p[0], p[1], 9, 21 + i * 17); });
+      var R2 = al.map(function (p, i) { return plSac(G, p[0], p[1], 9, 71 + i * 19); });
       K.text(G, x + 118, y + 184, c1 ? '二级呼吸性细支气管囊状扩张' : '肺泡管、肺泡囊、肺泡都扩张', { size: 13, anchor: 'middle', cls: 't-mut' });
       q.show(G, t);
       return function (k) { R1.forEach(function (r) { r.setAttribute('r', 9 + (c1 ? 13 : 3) * k); }); R2.forEach(function (r) { r.setAttribute('r', 9 + (c1 ? 0 : 8) * k); }); };

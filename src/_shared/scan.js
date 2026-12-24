@@ -13,33 +13,35 @@
       S('rect', { x: 20, y: 52, width: 372, height: 474, rx: 14, class: 'pc' }, g);
       var F = S('g', { transform: 'translate(20,52)' }, g);
       o.fig(F, q, K);
-      var size = 12, i, rows = o.rows, all, hs, total, tw = W - LW - 24;
-      var cand = [15.5, 15, 14.5, 14, 13.5, 13, 12.5, 12];
+      // 右侧：细线分行的要点表。字号自动选，剩余高度均匀分给各行
+      var X0 = 412, X1 = 940, LX = 480, tw = X1 - LX, size = 12, i, rows = o.rows, hs, all, kh, mh;
+      var cand = [17, 16.5, 16, 15.5, 15, 14.5, 14, 13.5, 13, 12.5, 12];
+      function H1(s, sz) { return lineCount(s, X1 - X0 - 74, sz) * Math.round(sz * 1.48) + 17; }
       for (i = 0; i < cand.length; i++) {
         size = cand[i];
-        hs = rows.map(function (r) { return lineCount(r[1], tw, size) * Math.round(size * 1.42) + 14; });
-        all = hs.reduce(function (a, b) { return a + b; }, 0);
-        all += lineCount(o.key, W - 74, size + .5) * Math.round((size + .5) * 1.45) + 16 + (o.mix ? lineCount(o.mix, W - 74, size - .5) * Math.round((size - .5) * 1.45) + 14 : 0);
-        total = all + (rows.length + 1) * 6;
-        if (total <= 474) break;
+        hs = rows.map(function (r) { return lineCount(r[1], tw, size) * Math.round(size * 1.48) + 13; });
+        kh = H1(o.key, size); mh = o.mix ? H1(o.mix, size - .5) : 0;
+        all = hs.reduce(function (a, b) { return a + b; }, 0) + kh + (mh ? mh + 8 : 0) + 14;
+        if (all <= 474) break;
       }
-      var lh = Math.round(size * 1.42), n = rows.length + (o.mix ? 2 : 1), gap = Math.min(12, (474 - all) / (n - 1)), y = 52 + Math.max(0, (474 - all - gap * (n - 1)) / 2), t = T0;
+      var lh = Math.round(size * 1.48), pad = Math.max(0, Math.min(14, (474 - all) / rows.length)), y = 52, t = T0;
       rows.forEach(function (r, ri) {
-        var c = LC[r[0]] || r[2] || C.blue, G = S('g', null, g), h = hs[ri];
-        S('rect', { x: X, y: y, width: W, height: h, rx: 10, fill: K.mix(c, 6), stroke: K.mix(c, 40), 'stroke-width': 1.2 }, G);
-        S('rect', { x: X, y: y, width: LW, height: h, rx: 10, fill: K.mix(c, 22) }, G);
-        var t1 = T(G, X + LW / 2, y + h / 2 + size * .36, r[0], { 'font-size': Math.min(15, size), 'text-anchor': 'middle', 'font-weight': 700 }); t1.style.fill = c;
-        Sh.block(G, X + LW + 12, y + 7 + size * 1.02, r[1], { size: size, lh: lh, width: tw });
-        q.show(G, t); t += STEP; y += h + gap;
+        var c = LC[r[0]] || r[2] || C.blue, G = S('g', null, g), h = hs[ri] + pad, by = y + 6 + pad / 2 + size * 1.04;
+        S('path', { d: 'M' + X0 + ',' + y.toFixed(1) + ' H' + X1, class: ri ? 'qline' : 'qrule', fill: 'none' }, G);
+        var t1 = T(G, X0 + 1, by, r[0], { 'font-size': size, 'font-weight': 700, class: 'ct' }); t1.style.fill = c;
+        Sh.block(G, LX, by, r[1], { size: size, lh: lh, width: tw });
+        q.show(G, t); t += STEP; y += h;
       });
+      S('path', { d: 'M' + X0 + ',' + y.toFixed(1) + ' H' + X1, class: 'qrule', fill: 'none' }, g);
       function tip(label, s, c, sz, strong) {
-        var G = S('g', null, g), l2 = Math.round(sz * 1.45), k = lineCount(s, W - 74, sz), h = k * l2 + (strong ? 16 : 14);
-        S('rect', { x: X, y: y, width: W, height: h, rx: 10, fill: K.mix(c, strong ? 18 : 8), stroke: c, 'stroke-width': strong ? 2 : 1.2 }, G);
-        var a = T(G, X + 14, y + 8 + sz, label, { 'font-size': sz, 'font-weight': 700 }); a.style.fill = c;
-        Sh.block(G, X + 60, y + 8 + sz, s, { size: sz, lh: l2, width: W - 74, attrs: strong ? { 'font-weight': 700 } : {} });
-        q.show(G, t); t += STEP; y += h + gap;
+        var G = S('g', null, g), l2 = Math.round(sz * 1.48), h = H1(s, sz);
+        S('rect', { x: X0, y: y, width: X1 - X0, height: h, class: 'kb', style: '--c:' + c }, G); S('rect', { x: X0, y: y, width: 3, height: h, fill: c }, G);
+        var a = T(G, X0 + 14, y + 8 + sz, label, { 'font-size': sz, 'font-weight': 700, class: 'ct' }); a.style.fill = c;
+        Sh.block(G, X0 + 60, y + 8 + sz, s, { size: sz, lh: l2, width: X1 - X0 - 74, attrs: strong ? { 'font-weight': 700 } : {} });
+        q.show(G, t); t += STEP; y += h + 8;
       }
-      tip('题眼', o.key, C.acc, size + .5, true);
+      y += Math.max(12, Math.min(24, 526 - y - kh - (mh ? mh + 8 : 0)));
+      tip('题眼', o.key, C.acc, size, true);
       if (o.mix) tip('易混', o.mix, C.amber, size - .5, false);
     };
   }

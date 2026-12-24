@@ -4,7 +4,39 @@
   var Sh = window.Shell, S = Sh.S, T = Sh.T, K = window.Kit, M = window.Med, C = K.C;
   function panel(g, x, y, w, h, c) { return S('rect', { x: x, y: y, width: w, height: h, rx: 14, class: c ? null : 'pc', fill: c ? K.mix(c, 7) : undefined, stroke: c ? K.mix(c, 50) : undefined }, g); }
   // 肠壁剖面：depth 0..4（黏膜 1、黏膜下层 2、肌层 3、浆膜 4）
-  function wall(g, x, y, w, h) { var L = [['黏膜', .24, 'var(--muc)'], ['黏膜下层', .22, 'var(--sub)'], ['肌层', .38, 'var(--mus)'], ['浆膜', .16, 'var(--ser)']], yy = y, B = [y]; L.forEach(function (l) { S('rect', { x: x, y: yy, width: w, height: h * l[1], fill: l[2], stroke: 'rgba(0,0,0,.22)' }, g); T(g, x + w - 6, yy + h * l[1] / 2 + 4, l[0], { 'font-size': 11.5, 'text-anchor': 'end', 'font-weight': 700, fill: 'var(--ink)' }); yy += h * l[1]; B.push(yy); }); return B; }
+  /* ---------- 管壁各层的组织学纹理：黏膜（隐窝）、黏膜下层（胶原、小血管）、肌层（内环外纵）、浆膜、尿路上皮、脂肪 ---------- */
+  function plLayer(g, kind, x, y, w, h, o) {
+    o = o || {}; var A = window.Atlas, mx = A.mx, DK = A.DK, id = 'gl' + (plLayer.n = (plLayer.n || 0) + 1), sd = Math.round(x * 3 + y * 7 + w) % 997 + 3, i, j, a = '', b = '', c = '', d = '', cx, cy;
+    function R() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; } R(); R(); function n(v) { return v.toFixed(1); }
+    function wave(yy, amp, len) { var s = 'M' + n(x - 6) + ',' + n(yy), k; for (k = x - 6; k < x + w + 6; k += len) s += ' q' + n(len / 4) + ',' + n(-amp) + ' ' + n(len / 2) + ',0 t' + n(len / 2) + ',0'; return s + ' '; }
+    var G = S('g', { class: 'flat' }, g); S('rect', { x: x, y: y, width: w, height: h }, S('clipPath', { id: id }, G)); var I = S('g', { 'clip-path': 'url(#' + id + ')' }, G), MU = 'var(--muc)', SU = o.c || 'var(--sub)', MS = 'var(--mus)', q = function (col) { S('rect', { x: x, y: y, width: w, height: h, fill: col }, I); };
+    if (kind === 'muc') {
+      q(MU); var st = Math.max(8, Math.min(17, h * .44)), dp = h * .7;
+      for (cx = x + st * .5; cx < x + w + st; cx += st) { var e = (R() - .5) * st * .14, z = dp * (.9 + R() * .16); a += 'M' + n(cx) + ',' + n(y - 1) + ' q' + n(e) + ',' + n(z * .5) + ' ' + n(e) + ',' + n(z) + ' '; b += 'M' + n(cx - st * .27) + ',' + n(y + 2) + ' q' + n(e) + ',' + n(z * .5) + ' ' + n(e) + ',' + n(z) + ' M' + n(cx + st * .27) + ',' + n(y + 2) + ' q' + n(e) + ',' + n(z * .5) + ' ' + n(e) + ',' + n(z) + ' '; }
+      A.line(I, a, mx(MU, 70, '#fff1ea'), st * .72); var t = A.line(I, b, '#5a2f5e', Math.max(1.3, st * .13), .85); t.setAttribute('stroke-dasharray', n(st * .16) + ' ' + n(st * .2)); t.setAttribute('stroke-linecap', 'butt'); A.line(I, a, mx(MU, 40, DK), Math.max(.8, st * .1), .75);
+      A.line(I, 'M' + x + ',' + (y + 1) + ' H' + (x + w), mx(MU, 62, '#fff1ea'), 2.6, .9); A.line(I, wave(y + h - 1.6, .8, 26), mx(MS, 70, DK), 2.2, .8);
+    } else if (kind === 'sub') {
+      q(SU); for (i = 0; i < Math.max(3, h / 5); i++) a += wave(y + (i + .5) * h / Math.max(3, h / 5) + (R() - .5) * 2, 1.4 + R() * 1.8, 22 + R() * 20); A.line(I, a, mx(SU, 66, DK), .9, .5); A.line(I, a, '#fff', .7, .22).setAttribute('transform', 'translate(0,1.4)');
+      for (i = 0; i < w * h / 1500 + 1; i++) { cx = x + 10 + R() * (w - 20); cy = y + h * (.3 + R() * .4); var r = Math.min(h * .24, 3 + R() * 3); if (o.skip && o.skip(cx, cy)) continue; if (i % 2) { S('ellipse', { cx: n(cx), cy: n(cy), rx: n(r * 1.5), ry: n(r * .86), fill: mx('var(--vein)', 72, DK), stroke: mx(SU, 50, DK), 'stroke-width': .9 }, I); } else { S('circle', { cx: n(cx), cy: n(cy), r: n(r), fill: mx('var(--blood)', 80, DK), stroke: mx('var(--blood)', 44, '#f2c9bb'), 'stroke-width': n(r * .42) }, I); } }
+    } else if (kind === 'mus') {
+      q(MS); var m = y + h * .58, sp = 4.4; for (cy = y + 3; cy < m - 1; cy += sp) for (cx = x + (Math.round((cy - y) / sp) % 2) * 5; cx < x + w; cx += 10.5) a += 'M' + n(cx + R() * 2) + ',' + n(cy + (R() - .5) * 1.4) + 'h' + n(4 + R() * 3); A.line(I, a, mx(MS, 62, DK), 2.3, .5); A.line(I, a, mx(MS, 60, '#ffd9c8'), .8, .42).setAttribute('transform', 'translate(-.4,-.9)');
+      for (cy = m + 3; cy < y + h; cy += 3.8) b += wave(cy, .7, 46 + R() * 20); A.line(I, b, mx(MS, 58, DK), 1.2, .5); A.line(I, wave(m, .7, 40), mx(SU, 60, MS), 2, .8);
+      for (i = 0; i < w / 70; i++) c += 'M' + n(x + 20 + i * 70 + R() * 20) + ',' + n(m) + 'h' + n(5 + R() * 5); A.line(I, c, '#d9b46a', 3.4, .85);
+    } else if (kind === 'ser') {
+      q('var(--ser)'); for (cx = x; cx < x + w; cx += 7) a += 'M' + n(cx + R() * 3) + ',' + n(y + h * (.3 + R() * .3)) + 'h' + n(3 + R() * 3); A.line(I, a, mx('var(--ser)', 60, DK), 1, .5); A.line(I, 'M' + x + ',' + (y + h - .8) + ' H' + (x + w), mx('var(--ser)', 60, '#fff'), 1.6, .8);
+    } else if (kind === 'uro') {   // 尿路上皮：几层细胞核，表面是大的伞细胞
+      q(MU); var rows = Math.max(3, Math.round(h / 6)); for (j = 0; j < rows; j++) for (cx = x + (j % 2) * 4 + 2; cx < x + w; cx += j ? 8 : 15) (j ? (a += 'M' + n(cx + R() * 2) + ',' + n(y + (j + .55) * h / rows + (R() - .5)) + 'h2.4 ') : (b += 'M' + n(cx + 4) + ',' + n(y + h / rows * .5) + 'h4 ')); A.line(I, a, '#5a2f5e', 2.6, .8); A.line(I, b, '#5a2f5e', 3, .75);
+      for (cx = x; cx < x + w; cx += 15) c += 'M' + n(cx) + ',' + n(y - 1) + 'v' + n(h / rows) + ' '; A.line(I, c, mx(MU, 58, DK), .9, .6); A.line(I, 'M' + x + ',' + (y + h - .6) + 'H' + (x + w), mx(MU, 48, DK), 1.4, .8);
+    } else if (kind === 'fat') {
+      var F = o.c || 'var(--fat)'; q(mx(F, 74, DK)); for (cy = y + 3; cy < y + h + 6; cy += 8.4) for (cx = x + (Math.round((cy - y) / 8.4) % 2) * 5; cx < x + w + 6; cx += 10) { var rr = 4.3 + R() * 1.1; a += 'M' + n(cx - rr) + ',' + n(cy) + 'a' + n(rr) + ',' + n(rr * .86) + ' 0 1 0 ' + n(rr * 2) + ',0a' + n(rr) + ',' + n(rr * .86) + ' 0 1 0 ' + n(-rr * 2) + ',0Z'; } S('path', { d: a, fill: F, stroke: mx(F, 58, DK), 'stroke-width': .8 }, I);
+    } else if (kind === 'lp') {   // 疏松结缔组织
+      q(SU); for (i = 0; i < 7; i++) a += wave(y + 4 + i * (h - 6) / 6.5, 2.6 + R() * 2, 40 + R() * 26); A.line(I, a, mx(SU, 70, DK), 1.1, .45); for (i = 0; i < w / 34; i++) b += 'M' + n(x + 12 + i * 34 + R() * 16) + ',' + n(y + 8 + R() * (h - 16)) + 'l6,' + n((R() - .5) * 3); A.line(I, b, '#6b4a7a', 2.8, .5);
+    }
+    if (o.edge !== false) { A.line(G, 'M' + x + ',' + y + ' H' + (x + w), mx(DK, 60, 'transparent'), 1, .3); } A.soft(I, 'M' + (x - 4) + ',' + (y + h) + ' H' + (x + w + 4), DK, Math.min(9, h * .3), .2, 2.4); return G;
+  }
+  // 溃疡、坏死腔：不整齐的边缘、坏死苔、内侧暗
+  function plUlcer(g, d, o) { o = o || {}; var A = window.Atlas; S('path', { d: d, fill: 'none', stroke: A.mx('var(--ulc)', 40, '#d6b87a'), 'stroke-width': 5, 'stroke-linejoin': 'round', class: 'flat' }, g); return A.solid(g, d, o.c || 'var(--ulc)', { ao: o.ao || 10, aoo: .6, rim: 1.4, sw: 1.2, edge: A.mx('#a3557a', 60, A.DK) }); }
+  function wall(g, x, y, w, h) { var L = [['黏膜', .24, 'var(--muc)'], ['黏膜下层', .22, 'var(--sub)'], ['肌层', .38, 'var(--mus)'], ['浆膜', .16, 'var(--ser)']], yy = y, B = [y]; L.forEach(function (l, i) { plLayer(g, ['muc', 'sub', 'mus', 'ser'][i], x, yy, w, h * l[1]); T(g, x + w - 6, yy + h * l[1] / 2 + 4, l[0], { 'font-size': 11.5, 'text-anchor': 'end', 'font-weight': 700, class: 'halo' }); yy += h * l[1]; B.push(yy); }); return B; }
   // 内镜视野
   function scope(g, cx, cy, r, base) { var id = 'sc' + Math.round(cx * 7 + cy * 3 + r), cl = S('clipPath', { id: id }, g); S('circle', { cx: cx, cy: cy, r: r }, cl); S('circle', { cx: cx, cy: cy, r: r, fill: base, stroke: 'var(--line)', 'stroke-width': 3 }, g); var G = S('g', { 'clip-path': 'url(#' + id + ')' }, g); [.86, .62, .4].forEach(function (k, i) { S('ellipse', { cx: cx + 4 * i, cy: cy + 3 * i, rx: r * k, ry: r * k * .92, fill: 'none', stroke: 'rgba(90,20,20,.35)', 'stroke-width': 2.4 }, G); }); S('circle', { cx: cx + 8, cy: cy + 6, r: r * .2, fill: '#2a0d0e' }, G); return G; }
 
@@ -76,9 +108,41 @@
   }
 
   /* ---------- 7 结核性腹膜炎 ---------- */
+  /* ---------- 图版小部件：不规则轮廓、分叶的胰腺、肝癌结节、开窗的腹部、肠袢 ---------- */
+  function plBlob(x, y, r, seed, n, k) {   // 不规则团块；k 为扁度
+    var P = [], i; function R() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; } R(); n = n || 10;
+    for (i = 0; i < n; i++) { var a = i / n * 6.283 + (R() - .5) * .3, q = r * (.82 + R() * .34); P.push([x + Math.cos(a) * q, y + Math.sin(a) * q * (k || 1)]); }
+    return Sh.smooth(P, true, .9);
+  }
+  function plPancreas(g, d, box, o) {   // 小叶状的腺体；box [x, y, 宽, 高]
+    o = o || {}; var A = window.Atlas, mx = A.mx, DK = A.DK, PC = o.c || mx('#d9ab7c', 80, 'var(--pan)'), z = o.z || 5, q = A.solid(g, d, PC, { ao: z * 2.6, rim: z * .4, sw: Math.max(1, z * .22) }), s = '', sd = o.seed || 5, k = 0, x, y;
+    function R() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; } R();
+    for (y = box[1]; y < box[1] + box[3] + z; y += z * 1.62, k++) for (x = box[0] + (k % 2) * z; x < box[0] + box[2] + z; x += z * 1.96) { var u = x + (R() - .5) * z * .7, v = y + (R() - .5) * z * .6, w = z * (.86 + R() * .34), h = w * .84; s += 'M' + (u - w).toFixed(1) + ',' + v.toFixed(1) + ' a' + w.toFixed(1) + ',' + h.toFixed(1) + ' 0 1 0 ' + (w * 2).toFixed(1) + ',0 a' + w.toFixed(1) + ',' + h.toFixed(1) + ' 0 1 0 ' + (-w * 2).toFixed(1) + ',0 Z'; }
+    S('path', { d: d, fill: mx(PC, 68, DK) }, q.inner); S('path', { d: s, fill: PC, stroke: mx(PC, 50, DK), 'stroke-width': z * .15, 'stroke-opacity': .7, style: 'filter:' + Sh.fx('vol', Math.max(2, Math.round(z * .5))) }, q.inner);
+    S('path', { d: d, fill: 'none', stroke: mx(PC, 24, DK), 'stroke-width': z * 3.2, class: 'at-ao', filter: A.blur(z), transform: 'translate(' + -z * .5 + ',' + -z * .7 + ')' }, q.inner); S('path', { d: d, fill: 'none', stroke: mx(PC, 34, '#fff'), 'stroke-width': z * .5, 'stroke-opacity': .5, class: 'at-rim', filter: A.blur(1), transform: 'translate(' + z * .4 + ',' + z * .5 + ')' }, q.inner);
+    if (o.duct) { A.line(q.inner, o.duct, mx(PC, 40, DK), z * .85, .6); A.line(q.inner, o.duct, '#f3e2bd', z * .5, .95); } return q;
+  }
+  function plTumor(g, x, y, r, seed) {   // 肝癌结节：有包膜，切面多色镶嵌
+    var A = window.Atlas, mx = A.mx, q = A.solid(g, plBlob(x, y, r, seed, 12), '#d3ab7c', { ao: r * .5, aoo: .5, rim: 2, sw: 1.8, edge: '#6d2a20' }), d = q.body.getAttribute('d');
+    [[-.36, -.34, .42, '#dfc08f'], [.36, -.28, .4, '#b98f5e'], [.1, .4, .46, '#c4b277'], [-.46, .3, .34, '#b3584a'], [.5, .3, .28, '#e0c79c'], [.02, -.02, .3, '#a5664d']].forEach(function (p, i) { A.solid(q.inner, plBlob(x + p[0] * r, y + p[1] * r, p[2] * r, seed + 3 + i, 8), p[3], { ao: r * .2, rim: .9, sw: .7, edge: mx(p[3], 52, A.DK) }); });
+    S('path', { d: d, fill: 'none', stroke: '#f0dfc6', 'stroke-width': 3.4, 'stroke-opacity': .62 }, q.inner); return q;
+  }
+  // 躯干正面 + 腹壁开窗。cav 腹腔轮廓；返回腹腔内的图层（已按轮廓裁切）
+  function plAbdomen(g, cx, y0, y1, hw, cav, box) {
+    var A = window.Atlas, SK = 'var(--skin)', dk = A.mx(SK, 42, '#4a1c10'), LT = '#fff4e6', id = 'ab' + Math.round(cx * 7 + y1), W = S('g', { class: 'flat', 'clip-path': 'url(#' + id + ')' }, g), H = y1 - y0, X = function (a) { return (cx + a * hw).toFixed(1); }, Y = function (v) { return (y0 + v * H).toFixed(1); }, p = function (a, v) { return X(a) + ',' + Y(v); };
+    S('rect', { x: box[0], y: box[1], width: box[2], height: box[3], rx: 14 }, S('clipPath', { id: id }, W));
+    var M = A.flesh(W, 5.5); S('path', { d: 'M' + p(-.8, -.1) + ' C' + p(-.84, .1) + ' ' + p(-1, .28) + ' ' + p(-1.02, .5) + ' C' + p(-1.03, .72) + ' ' + p(-.92, .86) + ' ' + p(-.9, 1.1) + ' L' + p(.9, 1.1) + ' C' + p(.92, .86) + ' ' + p(1.03, .72) + ' ' + p(1.02, .5) + ' C' + p(1, .28) + ' ' + p(.84, .1) + ' ' + p(.8, -.1) + ' Z' }, M);
+    A.soft(W, 'M' + p(-.86, .16) + ' C' + p(-.95, .34) + ' ' + p(-.98, .6) + ' ' + p(-.88, .86), LT, 7, .24, 3.2); A.soft(W, 'M' + p(.9, .2) + ' C' + p(.98, .4) + ' ' + p(.98, .66) + ' ' + p(.86, .9), dk, 9, .28, 4.4); A.soft(W, 'M' + p(-.7, .93) + ' C' + p(-.5, 1) + ' ' + p(-.3, 1.05) + ' ' + p(-.12, 1.08) + ' M' + p(.7, .93) + ' C' + p(.5, 1) + ' ' + p(.3, 1.05) + ' ' + p(.12, 1.08), dk, 2.4, .34, 1.4);
+    [[17, A.mx('var(--fat)', 60, A.DK)], [15, 'var(--fat)'], [9.4, A.mx('var(--musc)', 58, A.DK)], [8, 'var(--musc)'], [2.6, A.mx('var(--gut)', 62, '#fff')]].forEach(function (s) { S('path', { d: cav, fill: 'none', stroke: s[1], 'stroke-width': s[0], 'stroke-linejoin': 'round' }, W); });
+    var q = A.solid(W, cav, 'var(--cavity)', { ao: 22, aoo: .75, rim: 0, sw: 1, edge: A.mx('var(--gut)', 46, A.DK) }); return { in: q.inner, W: W };
+  }
+  // 小肠袢：一圈圈环形皱襞
+  function plBowel(g, d, w, c) {
+    var A = window.Atlas; c = c || 'var(--gut)'; A.shade(g, d, 0, 2); var t = A.tube(g, d, w, c, { cap: 'round' }), p = S('path', { d: d, fill: 'none', stroke: A.mx(c, 44, A.DK), 'stroke-width': (w * .82).toFixed(1), 'stroke-dasharray': '1 ' + (w * .38).toFixed(1), 'stroke-opacity': .32 }, t); S('path', { d: d, fill: 'none', stroke: A.mx(c, 40, '#fff'), 'stroke-width': (w * .7).toFixed(1), 'stroke-dasharray': '.8 ' + (w * .38 + .2).toFixed(1), 'stroke-dashoffset': -1.2, 'stroke-opacity': .3 }, t); return p;
+  }
   function dTbp(g, q) {
     K.title(g, '结核性腹膜炎：低热、腹水、肚子像揉面', '第 10 版 p385–387');
-    var P = S('g', null, g); panel(P, 24, 54, 220, 290); S('path', { d: 'M88,66C68,106 60,146 58,192C56,246 74,294 96,322H172C194,294 212,246 210,192C208,146 200,106 180,66Z', fill: 'var(--skin)', stroke: 'var(--skin-edge)', 'stroke-width': 2 }, P); var af = S('path', { d: '', fill: C.amber, 'fill-opacity': .55 }, P); [[96, 170], [128, 150], [162, 176], [112, 210], [150, 218], [134, 184]].forEach(function (p, i) { S('circle', { cx: p[0], cy: p[1], r: 17, fill: K.mix(C.orange, 26), stroke: K.mix(C.orange, 60), 'stroke-width': 3 }, P); }); var R = M.rnd(2); for (var i = 0; i < 26; i++) { var a = R() * 6.28; S('circle', { cx: 134 + 62 * Math.cos(a) * (.86 + R() * .16), cy: 206 + 82 * Math.sin(a) * (.86 + R() * .16), r: 2.6, fill: '#fff', stroke: '#8a7b55', 'stroke-width': .8 }, P); } K.text(P, 134, 341, '腹膜布满灰白小结节', { size: 13, bold: true, anchor: 'middle' }); q.show(P, 100);
+    var P = S('g', null, g); panel(P, 24, 54, 220, 290); var AB = plAbdomen(P, 134, 56, 330, 78, 'M98,86 C82,112 68,150 66,196 C66,262 80,298 96,320 H172 C190,298 202,262 202,196 C200,150 186,112 170,86 C150,78 118,78 98,86 Z', [25, 55, 218, 288]), GI = AB.in; M.liver(GI, 122, 112, .4, { gb: false }); plBowel(GI, 'M84,262 C96,244 120,250 126,266 C132,282 160,282 166,264 C172,248 190,250 194,262', 19); plBowel(GI, 'M86,214 C84,190 112,184 120,202 C128,222 106,232 116,246 C130,262 156,250 150,230 C144,212 168,198 180,214 C190,228 176,242 184,252', 20); plBowel(GI, 'M92,160 C96,134 124,134 128,154 C132,176 104,182 112,198 C122,214 148,204 146,184 C144,162 170,150 182,170 C190,188 170,196 176,210', 20); var af = S('path', { d: '', fill: C.amber, 'fill-opacity': .58, class: 'flat' }, GI), R = M.rnd(2); for (var i = 0; i < 64; i++) { var a = R() * 6.28, rr = i < 30 ? .9 + R() * .08 : .2 + R() * .62, x = 134 + 68 * Math.cos(a) * rr, y = 204 + 108 * Math.sin(a) * rr, z = 1.7 + R() * 1.7; S('circle', { cx: (x + .8).toFixed(1), cy: (y + 1).toFixed(1), r: z.toFixed(1), fill: '#2a120c', 'fill-opacity': .5, class: 'flat' }, GI); S('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: z.toFixed(1), fill: '#f1e8d3', stroke: '#9a8a63', 'stroke-width': .5, class: 'flat' }, GI); } K.text(P, 134, 341, '腹膜布满灰白小结节', { size: 13, bold: true, anchor: 'middle', cls: 'halo' }); q.show(P, 100);
     var a = K.card(g, 256, 54, 334, 140, '表现', ['低热、盗汗、消瘦', '腹痛在脐周、下腹；腹水少到中量', '腹壁柔韧感（揉面感），不是特有', '包块多见于粘连型、干酪型'], { color: C.orange, size: 14.5, tsize: 16.5, gap: 5 }), b = K.card(g, 600, 54, 336, 140, '三型', ['渗出型：草黄色腹水', '粘连型：肠粘连，易肠梗阻', '干酪型：最重，瘘管、脓肿多'], { color: C.purple, size: 14.5, tsize: 16.5, gap: 8 }); q.show(a.g, 1400); q.show(b.g, 2700);
     var c = K.card(g, 256, 204, 334, 140, '腹水特点', ['草黄色渗出液，静置自凝', '白细胞 >500×10⁶/L，淋巴细胞为主', 'ADA 升高；SAAG <11 g/L', '普通细菌培养阴性'], { color: C.blue, size: 14.5, tsize: 16.5, gap: 5 }), d = K.card(g, 600, 204, 336, 140, '确诊与治疗', ['腹腔镜活检有确诊价值；广泛粘连不能做', '早期、联合、规律、适量、全程抗结核', '粘连型、干酪型：加强联合，疗程要长'], { color: C.green, size: 14.5, tsize: 16.5, gap: 8 }); q.show(c.g, 4000); q.show(d.g, 5400);
     var gr = K.grid(g, { x: 24, y: 356, cols: [160, 188, 188, 188, 188], rh: 32, hh: 30, size: 13.5, head: ['腹水怎么分', '结核性', '肝硬化', '自发性腹膜炎', '癌性'], hcolor: function (i) { return [null, C.orange, C.green, C.red, C.purple][i]; }, rows: [['SAAG', '<11 g/L', '≥11 g/L', '≥11 g/L', '多 <11 g/L'], ['细胞', '淋巴细胞多', '少', '中性粒 ≥250×10⁶/L', '可见癌细胞'], ['线索', 'ADA 高、低热', '蜘蛛痣、脾大', '肝硬化 + 发热腹痛', '血性、长得快']], color: function (r, c) { return c === 0 ? C.teal : null; } }); gr.cols.forEach(function (k, i) { if (i) q.show(k, 6600 + i * 600); });
