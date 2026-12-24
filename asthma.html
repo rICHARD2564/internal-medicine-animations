@@ -2160,6 +2160,37 @@ svg.main rect.oq[fill="var(--nobg)"][stroke][width]{fill:color-mix(in srgb,var(-
     armR: [-57, 140], armL: [57, 140], handR: [-64, 211], handL: [64, 211], footR: [-27, 333], footL: [27, 333], back: [0, 175]
   };
   function rnd(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  // 柔边色斑：中心实、边缘化开。病区、充血、水肿都用它，不画硬边椭圆
+  var GLOW = {};
+  K.glow = function (c, op) {
+    var k = c + '|' + op;
+    if (!GLOW[k]) { if (!document.querySelector('#paint defs')) Sh.paint(); var id = GLOW[k] = 'kg-' + Object.keys(GLOW).length, G = S('radialGradient', { id: id }, document.querySelector('#paint defs')); [[0, op], [.45, op * .86], [.75, op * .42], [1, 0]].forEach(function (s) { S('stop', { offset: s[0], style: 'stop-color:' + c + ';stop-opacity:' + s[1].toFixed(3) }, G); }); }
+    return 'url(#' + GLOW[k] + ')';
+  };
+  // 透视出来的脏器：以 (cx, cy) 为中心、rx × ry 为半径；c 是这幅图给它的颜色
+  var ORG = {
+    liver: 'M-1,-.1 C-1.02,-.7 -.62,-1.02 -.16,-.94 C.2,-.9 .62,-.86 1.02,-.62 C1.06,-.36 .76,-.08 .44,.1 C.12,.3 -.12,.62 -.44,.92 C-.66,1.08 -.9,.9 -.98,.5 Z',
+    spleen: 'M-.1,-1 C.5,-1.06 1,-.5 .98,.1 C.96,.7 .5,1.06 -.02,1 C-.36,.94 -.5,.72 -.58,.5 C-.5,.42 -.52,.34 -.66,.24 C-.6,.1 -.66,-.02 -.8,-.1 C-.86,-.5 -.6,-.94 -.1,-1 Z',
+    lungR: 'M.3,-1 C-.1,-1 -.5,-.6 -.72,0 C-.9,.46 -1.02,.86 -.96,1 C-.5,.86 .1,.84 .62,1 C.8,.4 .82,-.2 .74,-.6 C.68,-.86 .5,-1 .3,-1 Z',
+    lungL: 'M-.3,-1 C.1,-1 .5,-.6 .72,0 C.9,.46 1.02,.86 .96,1 C.6,.88 .3,.86 -.02,.96 C-.1,.7 -.46,.62 -.5,.3 C-.54,0 -.74,-.1 -.74,-.6 C-.68,-.86 -.5,-1 -.3,-1 Z',
+    parotid: 'M-.4,-1 C.1,-1.08 .4,-.9 .62,-.66 C.94,-.5 1,-.1 .9,.2 C.94,.6 .5,1.02 .06,.98 C-.4,1.06 -.72,.8 -.8,.46 C-1.04,.2 -.98,-.24 -.84,-.44 C-.84,-.8 -.62,-.96 -.4,-1 Z',
+    pancreas: 'M-1,.34 C-1.04,-.3 -.74,-.66 -.42,-.42 C0,-.2 .4,-.56 1,-.62 C1.08,-.3 .7,0 .3,.14 C0,.26 -.3,.3 -.46,.7 C-.66,1.04 -.98,.8 -1,.34 Z',
+    fluid: 'M-1,-.3 C-.7,-.42 -.4,-.18 -.05,-.3 C.3,-.42 .66,-.16 1,-.3 C1.02,.1 .96,.46 .7,.74 C.36,1.06 -.36,1.06 -.7,.74 C-.96,.46 -1.02,.1 -1,-.3 Z'
+  }, ORGIN = { liver: 'M.16,-.92 C.1,-.5 .12,-.1 .22,.2', lungR: 'M-.66,-.12 C-.2,-.2 .3,-.18 .78,-.1 M-.86,.3 C-.4,.1 .1,.2 .5,.94', lungL: 'M.7,-.06 C.3,.1 0,.5 -.06,.92', parotid: 'M-.6,-.4 C-.3,-.6 0,-.5 .1,-.2 M.2,-.6 C.5,-.4 .5,0 .2,.1 M-.6,.3 C-.3,.1 0,.3 0,.6 M.3,.7 C.5,.5 .7,.3 .5,.1', pancreas: 'M-.7,.1 C-.3,-.06 .3,-.16 .8,-.42 M-.8,.5 C-.6,.4 -.6,.2 -.5,0 M-.1,.1 C-.1,-.1 0,-.2 .1,-.3 M.4,-.06 C.4,-.2 .5,-.3 .5,-.44', spleen: 'M-.5,.44 C-.2,.4 .1,.44 .3,.6 M-.68,.02 C-.4,-.04 -.1,-.02 .1,.1' };
+  K.organ = function (g, kind, cx, cy, rx, ry, c) {
+    var A = window.Atlas, mx = A.mx, DK = A.DK, k = Math.min(rx, ry);
+    function at(p) { return p.replace(/(-?[\d.]+),(-?[\d.]+)/g, function (_, x, y) { return (cx + x * rx).toFixed(1) + ',' + (cy + y * ry).toFixed(1); }); }
+    var G = S('g', { class: 'flat' }, g);
+    if (kind === 'glow') { S('ellipse', { cx: cx, cy: cy, rx: rx * 1.22, ry: ry * 1.16, fill: K.glow(c, .82) }, G); return G; }
+    if (kind === 'pool') { S('ellipse', { cx: cx, cy: cy + ry * .3, rx: rx * 1.6, ry: ry, fill: K.glow(c, .8) }, G); [1.3, .9, .5].forEach(function (s) { S('ellipse', { cx: cx, cy: cy + ry * .3, rx: rx * s, ry: ry * s * .6, fill: 'none', stroke: mx(c, 50, '#fff'), 'stroke-width': .8, 'stroke-opacity': .75 }, G); }); return G; }
+    if (kind === 'gut') { var w = ry * .5; A.tube(G, 'M' + (cx - rx * .8) + ',' + (cy - ry * .7) + ' H' + (cx + rx * .6) + ' a' + w + ',' + w * .92 + ' 0 0 1 0,' + w * 1.84 + ' H' + (cx - rx * .6) + ' a' + w + ',' + w * .92 + ' 0 0 0 0,' + w * 1.84 + ' H' + (cx + rx * .8), w * 1.5, mx(c, 66, 'var(--gut)'), { cap: 'round' }); return G; }
+    A.soft(G, at(ORG[kind]), DK, k * .3, .35, k * .16);
+    var L = A.solid(G, at(ORG[kind]), c, { ao: k * .7, aoo: .5, rim: Math.max(.7, k * .1), sw: .9, edge: mx(c, 58, DK) }); if (kind === 'fluid') L.setAttribute('opacity', .72); else if (/lung/.test(kind)) L.setAttribute('opacity', .84);
+    if (ORGIN[kind]) { A.line(L.inner, at(ORGIN[kind]), mx(c, 52, DK), Math.max(.7, k * .07), .7); A.line(L.inner, at(ORGIN[kind]), mx(c, 50, '#fff'), .5, .4).setAttribute('transform', 'translate(.5,.7)'); }
+    if (kind === 'fluid') A.line(L.inner, at('M-.94,-.22 C-.66,-.32 -.4,-.1 -.05,-.22 C.3,-.34 .62,-.08 .94,-.22'), '#fff', 1, .5);
+    return G;
+  };
+
   // 正面人形：造型在 Atlas.person（shell.js 末尾），这里只负责摆放、黄染和体征标记
   K.person = function (g, cx, top, sc, o) {
     o = o || {};
@@ -2187,17 +2218,18 @@ svg.main rect.oq[fill="var(--nobg)"][stroke][width]{fill:color-mix(in srgb,var(-
           else S('path', { d: Sh.smooth([[px - 4, py], [px - 1, py - 3.5 - R() * 2], [px + 4, py - 1], [px + 3, py + 3], [px - 2, py + 3.5]], true), fill: '#6d2b6b', 'fill-opacity': .7 }, M);
         }
       } else if (kind === 'flush') {
-        S('ellipse', { cx: a[0], cy: a[1], rx: (m.rx || 16), ry: (m.ry || 10), fill: 'var(--lesion)', 'fill-opacity': m.op || .35 }, M);
+        S('ellipse', { cx: a[0], cy: a[1], rx: (m.rx || 16) * 1.2, ry: (m.ry || 10) * 1.2, fill: K.glow('var(--lesion)', Math.min(.9, (m.op || .35) * 1.7)), class: 'flat' }, M);
       } else if (kind === 'eschar') {
-        S('ellipse', { cx: a[0], cy: a[1], rx: 6.5, ry: 5, fill: 'var(--lesion)', 'fill-opacity': .45 }, M);
+        S('ellipse', { cx: a[0], cy: a[1], rx: 8.5, ry: 6.6, fill: K.glow('var(--lesion)', .85), class: 'flat' }, M);
         S('ellipse', { cx: a[0], cy: a[1], rx: 3.6, ry: 2.8, fill: '#231a17' }, M);
       } else if (kind === 'pain') {
         for (k = 0; k < 6; k++) { var an = k / 6 * 6.283 + .3; S('line', { x1: a[0] + Math.cos(an) * 6, y1: a[1] + Math.sin(an) * 6, x2: a[0] + Math.cos(an) * 12, y2: a[1] + Math.sin(an) * 12, stroke: 'var(--lesion)', 'stroke-width': 2, 'stroke-linecap': 'round' }, M); }
         S('circle', { cx: a[0], cy: a[1], r: 4, fill: 'var(--lesion)' }, M);
       } else if (kind === 'node') {
-        [[-4, -3], [4, 2], [-1, 6]].forEach(function (d) { S('ellipse', { cx: a[0] + d[0], cy: a[1] + d[1], rx: 3.6, ry: 2.8, fill: '#c98a5a', stroke: '#8a5530', 'stroke-width': .9 }, M); });
+        [[-4, -3], [4, 2], [-1, 6]].forEach(function (d) { S('ellipse', { cx: a[0] + d[0], cy: a[1] + d[1], rx: 3.8, ry: 3, fill: window.Atlas.grad('#c98a5a', { hi: 60, lo: 46 }), stroke: '#6e4022', 'stroke-width': .7, class: 'flat' }, M); });
       } else if (kind === 'organ') {
-        S('ellipse', { cx: a[0], cy: a[1], rx: m.rx || 14, ry: m.ry || 9, fill: m.color || '#9b3b2f', 'fill-opacity': .55, stroke: m.color || '#7a2a20', 'stroke-width': 1.2 }, M);
+        var lab = m.label || '', oc = m.color || '#9b3b2f', ok = /肝/.test(lab) ? 'liver' : /脾/.test(lab) ? 'spleen' : /胰/.test(lab) ? 'pancreas' : n === 'ruq' ? 'liver' : n === 'luq' ? 'spleen' : n === 'chestR' ? 'lungR' : n === 'chestL' ? 'lungL' : /腮腺/.test(lab) || oc === '#d9785a' ? 'parotid' : /腹水/.test(lab) ? 'fluid' : /腹泻/.test(lab) ? 'gut' : /疫水/.test(lab) ? 'pool' : 'glow';
+        K.organ(M, ok, a[0] + (n === 'ruq' ? 4 : 0), a[1], ok === 'liver' ? Math.max(18, m.rx || 0) : ok === 'spleen' ? Math.max(9, m.rx || 0) : m.rx || 14, ok === 'liver' ? Math.max(12, m.ry || 0) : ok === 'spleen' ? Math.max(12, m.ry || 0) : m.ry || 9, oc);
       } else if (kind === 'ring') {
         S('circle', { cx: a[0], cy: a[1], r: r, fill: 'none', stroke: m.color || 'var(--acc)', 'stroke-width': 2.2, 'stroke-dasharray': m.dash || null }, M);
       }
@@ -2763,7 +2795,28 @@ svg.main rect.oq[fill="var(--nobg)"][stroke][width]{fill:color-mix(in srgb,var(-
   /* ---------- 2 气道高反应性 ---------- */
   function dAir(g, q) {
     K.title(g, '哮喘的核心：炎症让气道“一碰就缩”', '第 10 版 p31–32');
+  /* ---------- 小支气管横断面：外膜、环形平滑肌、黏膜下层、基膜、皱襞上皮、黏液、嗜酸性粒细胞。返回 set(收缩程度 0–1) ---------- */
+  function plAirway2(g, cx, cy, sick) {
+    var A = window.Atlas, mx = A.mx, DK = A.DK, G = S('g', { class: 'flat', 'stroke-linejoin': 'round' }, g), id = 'aw' + Math.round(cx), eos = [], i;
+    function rg(r, amp, n, ph) { var p = [], j, m = 56; for (j = 0; j < m; j++) { var a = j / m * 6.2832, q = r * (1 + amp * Math.sin(a * n + (ph || 0))); p.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]); } return Sh.smooth(p, true); }
+    function P(a) { return S('path', Object.assign({ fill: 'none', pathLength: 360 }, a), G); }
+    var SU = mx('var(--sub)', 72, '#e6bfae'), MU = '#a8483f', adv = S('path', { fill: A.grad(mx(SU, 82, DK)), stroke: mx(SU, 48, DK), 'stroke-width': 1.2 }, G), advT = P({ stroke: mx(SU, 46, '#fff'), 'stroke-width': 1, 'stroke-opacity': .5, 'stroke-dasharray': '7 3 3 4' }), m0 = P({ stroke: mx(MU, 46, DK) }), m1 = P({ stroke: MU }), m2 = P({ stroke: mx(MU, 60, '#ffcbb8'), 'stroke-opacity': .5, 'stroke-dasharray': '7 4' }), m3 = P({ stroke: '#4a1f4e', 'stroke-width': 2.2, 'stroke-dasharray': '3.4 9', 'stroke-opacity': .8 });
+    var sb = S('path', { fill: A.grad(sick ? mx(SU, 74, 'var(--blood)') : SU), stroke: mx(SU, 50, DK), 'stroke-width': 1 }, G), st = [P({ stroke: mx(SU, 58, DK), 'stroke-width': .9, 'stroke-opacity': .5, 'stroke-dasharray': '11 5 6 4' }), P({ stroke: mx(SU, 50, '#fff'), 'stroke-width': .9, 'stroke-opacity': .5, 'stroke-dasharray': '8 6 12 5' })], ves = S('g', null, G);
+    for (i = 0; i < 6; i++) S('ellipse', { rx: sick ? 5 : 3.6, ry: sick ? 3.8 : 2.8, fill: mx('var(--blood)', 82, DK), stroke: mx('var(--blood)', 40, '#f2c9bb'), 'stroke-width': 1.3 }, ves);
+    if (sick) for (i = 0; i < 11; i++) { var E = S('g', null, G), sd = i * 7 + 3; S('circle', { r: 6.4, fill: A.grad('#e58a8f', { hi: 50 }), stroke: '#8f3a48', 'stroke-width': .7 }, E); S('path', { d: 'M-3.4,-1.6h.1 M-1,3.6h.1 M3.600,2.2h.1 M2.6,-4h.1 M-4.4,1.6h.1 M.6,-4.8h.1 M1,1.4h.1', stroke: '#c0304a', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, E); S('ellipse', { cx: -2, cy: -.6, rx: 2.3, ry: 2.8, fill: '#5b3a86' }, E); S('ellipse', { cx: 2.2, cy: .5, rx: 2.2, ry: 2.7, fill: '#5b3a86' }, E); eos.push([E, i / 11 * 6.28, sd]); }
+    var bm = P({ stroke: '#f0d9b8', 'stroke-width': sick ? 13.5 : 11 }), ep0 = P({ stroke: mx('var(--muc)', 58, DK), 'stroke-width': 10 }), ep = P({ stroke: mx('var(--muc)', 88, '#fff1ea'), 'stroke-width': 8.6 }), nu = P({ stroke: '#5a2f5e', 'stroke-width': 3, 'stroke-dasharray': sick ? '1.9 3.1' : '1.7 2.8', 'stroke-opacity': .85 }), lum = S('path', { fill: 'var(--air)', stroke: mx('var(--muc)', 40, '#fff'), 'stroke-width': 1.6 }, G), ci = P({ stroke: '#f6e3da', 'stroke-width': 3.6, 'stroke-dasharray': '.5 1.1', 'stroke-opacity': .55 }), muc = sick ? A.solid(G, 'M0,0h1v1Z', '#cdb765', { ao: 6, aoo: .4, rim: 2, sw: .8, edge: '#8a7430' }) : null;
+    return function (k) {
+      var ro = 92 - 16 * k, rl = (sick ? 48 : 58) * (1 - (sick ? .72 : .1) * k), am = (sick ? .16 : .04) * (.4 + k), wm = 10 + (sick ? 9 : 2) * k + (sick ? 4 : 0), ew = 1 - .34 * k * (sick ? 1 : 0), R = ro + 9;
+      adv.setAttribute('d', rg(R + wm / 2 + 9, .02, 5, cx)); advT.setAttribute('d', rg(R + wm / 2 + 5, .02, 5, cx)); [[m0, wm + 2.4, 0], [m1, wm, 0], [m2, wm * .5, -1], [m3, 2.2, 1]].forEach(function (q) { q[0].setAttribute('d', rg(R + q[2], .008, 9)); q[0].setAttribute('stroke-width', q[1].toFixed(1)); });
+      sb.setAttribute('d', rg(ro + 1, .008, 9)); st[0].setAttribute('d', rg(ro - 8, .02, 6)); st[1].setAttribute('d', rg(ro - 14, .03, 7, 1));
+      [].forEach.call(ves.childNodes, function (v, j) { var a = j / 6 * 6.283 + .5; v.setAttribute('cx', (cx + Math.cos(a) * (ro - 8)).toFixed(1)); v.setAttribute('cy', (cy + Math.sin(a) * (ro - 8)).toFixed(1)); });
+      eos.forEach(function (e) { var r2 = (rl + ro) / 2 + 4 + (e[2] % 5 - 2) * (1 + k); e[0].setAttribute('transform', 'translate(' + (cx + Math.cos(e[1]) * r2).toFixed(1) + ',' + (cy + Math.sin(e[1]) * r2).toFixed(1) + ') rotate(' + e[2] * 20 + ')'); });
+      [[bm, 6], [ep0, 5], [ep, 5], [nu, 6.4]].forEach(function (q) { q[0].setAttribute('d', rg(rl + q[1] * ew, am, 7)); }); bm.setAttribute('stroke-width', ((sick ? 13.500 : 11) * ew).toFixed(1)); ep0.setAttribute('stroke-width', (10 * ew).toFixed(1)); ep.setAttribute('stroke-width', (8.6 * ew).toFixed(1)); lum.setAttribute('d', rg(rl, am, 7)); ci.setAttribute('d', rg(Math.max(2, rl - 1), am, 7));
+      if (muc) { muc.set(Sh.smooth([[cx - rl * .5, cy + rl * .2], [cx, cy - rl * .1], [cx + rl * .55, cy + rl * .25], [cx + rl * .2, cy + rl * .75], [cx - rl * .3, cy + rl * .7]], true)); muc.setAttribute('opacity', Math.min(1, k * 1.5)); }
+    };
+  }
     function air(cx, sick) {
+      return plAirway2(g, cx, 190, sick);
       var G = S('g', null, g), cy = 190, mus = S('circle', { cx: cx, cy: cy, fill: 'none', stroke: C.red, 'stroke-opacity': .75, 'stroke-dasharray': '16 7' }, G), wall = S('circle', { cx: cx, cy: cy, fill: K.mix(C.pink, 34), stroke: K.mix(C.pink, 80), 'stroke-width': 2 }, G), lum = S('path', { fill: 'var(--pan)', stroke: K.mix(C.pink, 80), 'stroke-width': 2.4 }, G), muc = S('path', { fill: C.amber, 'fill-opacity': .75, opacity: 0 }, G), eos = [], R = M.rnd(cx);
       if (sick) for (var i = 0; i < 11; i++) { var a = i / 11 * 6.28; eos.push([S('circle', { r: 5, fill: C.purple, 'fill-opacity': .8 }, G), a]); }
       return function (k) { var ro = 92 - 16 * k, rl = (sick ? 48 : 58) * (1 - (sick ? .72 : .1) * k), n = 26, p = [], j; mus.setAttribute('r', ro + 9); mus.setAttribute('stroke-width', 10 + (sick ? 9 : 2) * k + (sick ? 4 : 0)); wall.setAttribute('r', ro); for (j = 0; j < n; j++) { var an = j / n * 6.283, rr = rl * (1 + (sick ? .16 : .04) * Math.sin(an * 7) * (.4 + k)); p.push([cx + Math.cos(an) * rr, cy + Math.sin(an) * rr]); } lum.setAttribute('d', Sh.smooth(p, true)); if (sick) { muc.setAttribute('d', Sh.smooth([[cx - rl * .5, cy + rl * .2], [cx, cy - rl * .1], [cx + rl * .55, cy + rl * .25], [cx + rl * .2, cy + rl * .75], [cx - rl * .3, cy + rl * .7]], true)); muc.setAttribute('opacity', Math.min(1, k * 1.5)); } eos.forEach(function (e) { var r2 = (rl + ro) / 2 + 2; e[0].setAttribute('cx', cx + Math.cos(e[1]) * r2); e[0].setAttribute('cy', cy + Math.sin(e[1]) * r2); }); };
